@@ -1,3 +1,5 @@
+import "crypto-lab-hidden-bit/experiments/style.css";
+import "../styles/main.css";
 import {
   payloadDecoder,
   AES_OVERHEAD_BYTES,
@@ -38,6 +40,8 @@ import {
 import { chiSquaredSteganalysis, DETECT_THRESHOLD, meanGradientAt, smoothFractionAt, sobelGradient } from "./lib/chi";
 import { mountFirstLook } from "./first-look";
 import { compareTransforms, cropLeft, perturb, scaleBilinear, type SurvivalRow, type Transform } from "./lib/survival";
+import { readingSectionMarkup } from "./reading";
+import { mountStegoChallenge } from "./student-challenge";
 
 type LsbPacket = {
   mode: "plain" | "encrypted";
@@ -64,7 +68,7 @@ app.innerHTML = `
         <h1 class="cl-hero-title">Stego Suite</h1>
         <p class="cl-hero-sub">LSB · DCT · Adaptive embedding · Chi-squared steganalysis</p>
         <p class="cl-hero-desc">
-          Hide a message inside a picture, look at the result and see nothing, read the message back out — then hand the same picture to a program that hunts for hidden messages and watch it find nothing either.
+          Hide a message inside a picture, look at the result and see nothing, read the message back out — then hand the same picture to a narrow statistical detector and see what that run reports.
         </p>
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
@@ -74,6 +78,10 @@ app.innerHTML = `
         </p>
       </aside>
     </header>
+
+    <aside class="challenge-callout">
+      <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+    </aside>
 
     <section class="first-look" id="first-look" aria-labelledby="first-look-heading">
       <h2 id="first-look-heading">Start here: hide a message in a picture</h2>
@@ -156,7 +164,7 @@ app.innerHTML = `
       <span class="source-label">Cover image (feeds every exhibit):</span>
       <label class="file-btn">
         <span>Upload your own…</span>
-        <input id="cover-upload" type="file" accept="image/*" hidden />
+        <input id="cover-upload" class="file-input-accessible" type="file" accept="image/*" />
       </label>
       <button id="cover-sample" type="button" class="ghost">Use sample landscape</button>
       <span id="cover-source-name" class="source-name" aria-live="polite">Sample landscape · 256×256</span>
@@ -266,7 +274,7 @@ app.innerHTML = `
         <button id="lsb-download" type="button">Download stego PNG</button>
         <label class="file-btn control-file">
           <span>Extract from PNG…</span>
-          <input id="lsb-extract-file" type="file" accept="image/png" hidden />
+          <input id="lsb-extract-file" class="file-input-accessible" type="file" accept="image/png" />
         </label>
         <button id="lsb-reset" type="button" class="ghost">Reset</button>
       </div>
@@ -479,8 +487,27 @@ app.innerHTML = `
         <a href="https://systemslibrarian.github.io/crypto-compare/" target="_blank" rel="noreferrer">Crypto Compare reference <span aria-hidden="true">↗</span></a>
       </nav>
     </section>
+
+    <section class="challenge-host" id="challenge-host" aria-label="Challenge panel"></section>
   </main>
+
+  <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section>
 `;
+
+const challengeHost = document.getElementById("challenge-host");
+if (challengeHost) mountStegoChallenge(challengeHost);
+const readingSection = document.getElementById("lecture-reading");
+if (readingSection) readingSection.innerHTML = readingSectionMarkup();
+
+const challengeHashes = new Set(["#challenge", "#student-adversary", "#attack-challenge"]);
+function activateChallengeHash(): void {
+  const sharedProgram = location.hash.startsWith("#share=");
+  if (!sharedProgram && !challengeHashes.has(location.hash)) return;
+  if (!sharedProgram && location.hash !== "#challenge") history.replaceState(null, "", "#challenge");
+  requestAnimationFrame(() => document.getElementById("challenge")?.scrollIntoView({ block: "start" }));
+}
+window.addEventListener("hashchange", activateChallengeHash);
+activateChallengeHash();
 
 // --- Canvas / drawing helpers (DOM-specific; pure logic lives in src/lib) ---
 
@@ -1159,7 +1186,7 @@ lsbExtractFileEl.addEventListener("change", async (event) => {
     const image = await fileToExactImage(file);
     const parsed = readLsbPacket(image);
     if ("error" in parsed) {
-      lsbStats.innerHTML = `<span class="status-warn">${parsed.error} (Re-encoding to JPEG destroys LSBs — use the exact PNG this demo produced.)</span>`;
+      lsbStats.innerHTML = `<span class="status-warn">No valid hidden packet was found in this image. The packet header may be absent or damaged; lossy re-encoding is one possible cause.</span>`;
       return;
     }
     const decoded = await decodeLsbPacket(parsed);
@@ -1489,7 +1516,7 @@ function renderChiResult(label: string, res: { chi2: number; pEmbed: number; dof
   const detected = res.pEmbed > DETECT_THRESHOLD;
   return `
     ${label}: χ²=${res.chi2.toFixed(2)}, upper-tail p-value=${(res.pEmbed * 100).toFixed(2)}%
-    <span class="${detected ? "status-warn" : "status-ok"}">${detected ? "Pattern flagged" : "Pattern below or at threshold"}</span>
+    <span class="${detected ? "status-warn" : "status-ok"}">${detected ? "This run — Pattern flagged" : "This run — Pattern below or at threshold"}</span>
   `;
 }
 
@@ -1518,7 +1545,7 @@ function renderChiResult(label: string, res: { chi2: number; pEmbed: number; dof
     const bits = bytesToBits(randomBytes).slice(0, bitCount);
     const stego = embedBitsSpatial(coverImage, bits).stego;
     const res = chiSquaredSteganalysis(stego);
-    const flag = res.pEmbed > DETECT_THRESHOLD ? "Pattern flagged" : "At or below threshold";
+    const flag = res.pEmbed > DETECT_THRESHOLD ? "Pattern flagged this run" : "At or below threshold this run";
     return `<tr><td>${Math.round(r * 100)}%</td><td>${bitCount.toLocaleString()}</td><td>${res.chi2.toFixed(2)}</td><td>${(res.pEmbed * 100).toFixed(2)}%</td><td>${flag}</td></tr>`;
   });
   chiCurve.innerHTML = `<div class="table-wrap" tabindex="0" role="region" aria-label="Payload detectability curve"><table><thead><tr><th scope="col">Payload rate</th><th scope="col">Bits</th><th scope="col">χ²</th><th scope="col">Upper-tail p-value</th><th scope="col">Verdict</th></tr></thead><tbody>${rows.join("")}</tbody></table></div><small>Each row applies the same classroom threshold. The bundled landscape typically crosses it as the random fill nears full capacity. A flag can also occur on an untouched image.</small>`;
@@ -1535,6 +1562,12 @@ const basisU = document.getElementById("dct-basis-u") as HTMLSelectElement;
 const basisV = document.getElementById("dct-basis-v") as HTMLSelectElement;
 for (const select of [basisU, basisV]) {
   select.addEventListener("change", () => drawDctBasis(Number(basisU.value), Number(basisV.value)));
+  select.addEventListener("keydown", (event) => {
+    if (event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    select.value = event.key === "Home" ? "0" : "7";
+    drawDctBasis(Number(basisU.value), Number(basisV.value));
+  });
 }
 
 function drawDctBasis(u: number, v: number): void {

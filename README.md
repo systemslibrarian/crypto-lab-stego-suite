@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Stego Suite demonstrates three steganographic techniques — LSB (Least Significant Bit) substitution, F5-inspired DCT-domain embedding, and WOW-inspired adaptive steganography — alongside their corresponding steganalysis attacks. Steganography hides the existence of a message rather than its content, making it fundamentally different from encryption. The demo covers the complete hiding-and-detection cycle: embed a payload, attempt detection with a chi-squared test, compare sequential vs adaptive embedding strategies, and examine real-world deployments from printer tracking dots to malware covert channels.
+Stego Suite demonstrates three steganographic techniques — LSB (Least Significant Bit) substitution, F5-inspired DCT-domain embedding, and WOW-inspired adaptive steganography — alongside corresponding steganalysis ideas. Steganography hides the existence of a message rather than its content, making it fundamentally different from encryption. The demo covers the complete hiding-and-detection cycle: embed a payload, attempt detection with a chi-squared test, compare sequential vs adaptive embedding strategies, and examine real-world deployments from printer tracking dots to malware covert channels. Its Challenge lets students write a Python distinguisher, run it against fresh cover-or-full-fill trials, and measure the implemented pair-count detector’s result rather than treating one score as proof.
 
 ## When to Use It
 
@@ -31,6 +31,8 @@ Interactive teaching aids build the intuition before the machinery:
 3. **Chi-squared steganalysis** — a manipulable 8-pair toy histogram whose paired bars equalize toward their shared mean as you drag a "fraction embedded" slider (with a live residual χ²), grounding the pair-equalization insight before the real full-histogram test on the image (whose degrees of freedom are counted from the value-pairs the carrier actually populates — 127 for a full 8-bit histogram, fewer for a limited palette).
 4. **DCT-domain embedding** — a primer defining a DCT coefficient as "how much of a given wave pattern this 8×8 block contains," plus a live basis-pattern thumbnail that previews the wave a coefficient controls when you hover a heatmap cell.
 5. **Adaptive embedding** — a side-by-side **noise-residual view** (what a modern high-pass detector sees) contrasting sequential vs adaptive, so adaptive's changes visibly hide in texture while sequential's stand out on the smooth sky; the texture cost-map legend states the takeaway directly (green = textured = cheap to hide in; red = smooth = risky) and rings where adaptive placed its first bits.
+6. **Steganography in the real world** — printer metadata, watermarking, network channels, malware channels, operational steganalysis, and the legal and ethical boundary.
+7. **Challenge** — implement `def adversary(oracle) -> int:` in Python, distinguish the fixed cover from fresh full-capacity LSB fills, and compare the known pair-count program with a constant half-baseline control.
 
 ## What Can Go Wrong
 
@@ -39,7 +41,7 @@ Interactive teaching aids build the intuition before the machinery:
 - **Embedding in smooth regions** — flat areas make statistical anomalies obvious; adaptive schemes concentrate changes in textured regions for exactly this reason.
 - **Stego without encryption** — steganography hides existence, not content; once a payload is detected, an unencrypted message is fully exposed.
 - **Weak passphrase or old encrypted PNG** — a discovered encrypted payload can be guessed offline. Mode 1 images used 120,000 PBKDF2 iterations; the app still opens them but warns you to recover and re-embed using the newer mode and a strong passphrase. Do not assume hiding a payload prevents offline guessing if it is found.
-- **Capacity vs detectability** — the more of the carrier a payload fills, the easier detection becomes; near-full embedding is precisely where even crude global tests start firing.
+- **Capacity vs detectability** — under this lab’s fixed carrier and pair-count model, higher payload rates can increase the fraction of runs that cross the classroom threshold; no rate guarantees a flag.
 
 ## Real-World Usage
 
@@ -47,6 +49,16 @@ Interactive teaching aids build the intuition before the machinery:
 - **Digital watermarking** — robust embedding marks images, audio, and video for copyright and provenance tracking.
 - **Malware covert channels** — real-world malware has hidden command-and-control data and payloads inside images and other media.
 - **Network covert channels** — timing- and header-based steganography smuggles data through traffic that looks ordinary.
+
+## Primary Sources
+
+- **Exhibits 2–3 and Challenge.** Andreas Westfeld and Andreas Pfitzmann, “Attacks on Steganographic Systems,” *Lecture Notes in Computer Science*, 2000, pp. 61–76. [doi:10.1007/10719724_5](https://doi.org/10.1007/10719724_5)
+- **Exhibit 4.** Andreas Westfeld, “F5—A Steganographic Algorithm,” *Lecture Notes in Computer Science*, 2001, pp. 289–302. [doi:10.1007/3-540-45496-9_21](https://doi.org/10.1007/3-540-45496-9_21)
+- **Exhibits 1 and 6.** Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” *Advances in Cryptology*, 1984, pp. 51–67. [doi:10.1007/978-1-4684-4730-9_5](https://doi.org/10.1007/978-1-4684-4730-9_5)
+- **Exhibit 5.** Jessica Fridrich and Jan Kodovsky, “Rich Models for Steganalysis of Digital Images,” *IEEE Transactions on Information Forensics and Security*, vol. 7, no. 3, 2012, pp. 868–882. [doi:10.1109/TIFS.2012.2190402](https://doi.org/10.1109/TIFS.2012.2190402)
+- **Exhibits 3 and 5 and Challenge.** Benedikt Boehm, “StegExpose - A Tool for Detecting LSB Steganography,” *arXiv*, 2014. [doi:10.48550/arXiv.1410.6656](https://doi.org/10.48550/arXiv.1410.6656)
+
+These five sources were read in the Crypto Papers library and their metadata was verified on 12 December 2026. The arXiv DOI is registered with DataCite; its expected Crossref 404 was not treated as a missing identifier. The source cap leaves the page’s exact “WOW-inspired” and “SRNet-class” lineage claims unresolved, so the Accuracy pass remains blocked rather than substituting a sixth paper.
 
 ## How to Run Locally
 
@@ -56,6 +68,8 @@ cd crypto-lab-stego-suite
 npm install
 npm run dev
 ```
+
+The Challenge uses shared panel/runner release `2026.12.10.1` from immutable commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8` and self-hosted Pyodide `314.0.8`, loaded only on the first Run. The dependency-free `python/` kit contains the oracle, native runner, starter, worked detector, shared helpers, cross-runtime fixtures, and tests.
 
 ## Related Demos
 
@@ -91,13 +105,17 @@ The pure logic is in `src/lib/survival.ts`, covered by unit tests. `e2e/survival
 
 ## Engineering
 
-The steganographic, cryptographic, DCT, and steganalysis core lives in dependency-free, fully unit-tested modules under [`src/lib`](src/lib); `src/main.ts` is the DOM/canvas layer. The Vitest suite covers bit/packet round-trips, AES-256-GCM, LSB and DCT embed/extract, the incomplete-gamma p-function against closed forms, distortion metrics, and a jsdom integration smoke test that drives every control. CI ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) runs typecheck + tests + build on every push and pull request.
+The steganographic, cryptographic, DCT, and steganalysis core lives in dependency-free, fully unit-tested modules under [`src/lib`](src/lib); `src/main.ts` is the DOM/canvas layer. The suite now contains **71 Vitest tests, 4 native Python-kit tests, and 54 production Playwright browser/accessibility tests**. It also runs **17 Tier A Challenge source mutations** and preserves all **13 existing rendered-verdict mutations**. The Challenge mutations build every mutant, require the `index-<hash>.js` production bundle to change, fail the named owning test, and verify exact source and bundle restoration.
+
+The initial HTML, entry CSS, and entry JavaScript total 60,025 gzip bytes, an increase of 29,688 gzip bytes over the 30,337-byte pre-Challenge build. The lazy runner chunk is 9,352 gzip bytes. Pyodide’s self-hosted assets total 13,411,533 raw bytes and are absent from the request graph until the first Run.
 
 Additional npm scripts:
 
 ```bash
-npm test           # run the unit + DOM integration suite (Vitest)
+npm test           # unit, Python-kit, and Tier A Challenge mutation gates
 npm run check      # typecheck + test + production build (what CI runs)
+npm run test:a11y  # production browser, claims, and accessibility suite
+npm run test:mutations # existing rendered-verdict mutation suite
 ```
 
 ---

@@ -1,0 +1,23 @@
+{
+  "width": 4,
+  "height": 4,
+  "threshold": 0.5,
+  "production_cover_sha256": "c8053bacc3cd711da6165b1c6dfb6d646b5340b319f2c40969edeec3ce2e1900",
+  "production_aa_fill_sha256": "7a8bd865ba268136819ab7af8f3ea3944745373e429936441c37d73fb33a533f",
+  "cases": [
+    {
+      "label": "one populated pair, fully lopsided",
+      "rgb_hex": "646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464",
+      "chi_square": 24,
+      "degrees_of_freedom": 1,
+      "expected_guess": 0
+    },
+    {
+      "label": "one populated pair, exactly balanced",
+      "rgb_hex": "646564656465646564656465646564656465646564656465646564656465646564656465646564656465646564656465",
+      "chi_square": 0,
+      "degrees_of_freedom": 1,
+      "expected_guess": 1
+    }
+  ]
+}

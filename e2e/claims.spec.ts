@@ -130,6 +130,15 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#lsb-embed')).toBeVisible();
 });
 
+test('file pickers remain keyboard focusable inside their visible labels', async ({ page }) => {
+  for (const id of ['cover-upload', 'lsb-extract-file']) {
+    const input = page.locator(`#${id}`);
+    await input.focus();
+    await expect(input).toBeFocused();
+    await expect(input).not.toHaveAttribute('hidden', '');
+  }
+});
+
 // ════════════ Cover source and capacity meter ════════════
 
 test('cover: the shared sample carrier is the size every exhibit budgets against', async ({ page }) => {
@@ -354,7 +363,7 @@ test('carrier: flipping one bit of the length header makes extraction fail outri
   await embed(page);
   // Channel 0 of pixel 0 carries packet bit 0 — the top bit of the length field.
   const out = await uploadCarrier(page, { mutateIndex: 0 });
-  expect(out).toContain('No valid hidden packet found in this image');
+  expect(out).toContain('No valid hidden packet was found in this image');
   expect(out).not.toContain('Recovered:');
 });
 
@@ -378,7 +387,7 @@ test('carrier: altering the payload region corrupts the recovered message', asyn
 
 test('carrier: a cover image that never carried a payload is reported as empty', async ({ page }) => {
   const out = await uploadCarrier(page, { canvasId: 'lsb-cover' });
-  expect(out).toContain('No valid hidden packet found in this image');
+  expect(out).toContain('No valid hidden packet was found in this image');
 });
 
 test('carrier: JPEG re-encoding destroys the hidden bits, exactly as the README warns', async ({ page }) => {
@@ -388,7 +397,8 @@ test('carrier: JPEG re-encoding destroys the hidden bits, exactly as the README 
 
   const out = await uploadCarrier(page, { jpeg: true });
   expect(out, 'lossy re-encoding must not round-trip').not.toContain(`Recovered: ${message}`);
-  expect(out).toContain('Re-encoding to JPEG destroys LSBs');
+  expect(out).toContain('No valid hidden packet was found');
+  expect(out).toContain('lossy re-encoding is one possible cause');
 });
 
 // ════════════ Exhibit 3 — chi-squared steganalysis ════════════

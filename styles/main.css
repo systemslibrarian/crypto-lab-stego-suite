@@ -3,14 +3,19 @@
   --bg-soft: #112027;
   --surface: #172e38;
   --surface-2: #1d3a46;
+  --surface-3: #162a33;
+  --bg-raised: #112027;
   --text: #e9f2f7;
   --muted: #9eb4c0;
+  --text-dim: var(--muted);
+  --text-muted: var(--muted);
   --accent: #ff9f1c;
   /* A separate INK token for --accent used as TEXT. --accent is a fill and
      border colour first, and in LIGHT theme it is #ef6f00, which measures
      2.74:1 as the deep-dive summary's hover colour on that panel — a control
      that got harder to read exactly when you pointed at it. */
   --accent-ink: #ff9f1c;
+  --accent-hover: #ffc36d;
   --accent-2: #2ec4b6;
   --danger: #ff6b6b;
   /* A separate INK token for --danger used as text. --danger is a fill and
@@ -20,7 +25,16 @@
      error verdicts. Splitting the two jobs keeps the fill saturated and lifts
      only the type. */
   --danger-ink: #ff9191;
+  --alarm: var(--danger);
+  --alarm-bg: #421d24;
+  --alarm-ink: #ffe6e6;
+  --ok: #2ec4b6;
+  --ok-bg: #0d3935;
+  --ok-ink: #d8fffb;
+  --warning: #ffc857;
+  --warning-bg: #3b2c0d;
   --border: #2a4b58;
+  --border-strong: #7295a3;
   --control-border: #7295a3;
   --shadow: rgba(0, 0, 0, 0.28);
   --focus-ring: var(--accent);
@@ -35,6 +49,8 @@
   --bg-soft: #e6f0fa;
   --surface: #ffffff;
   --surface-2: #f0f6fd;
+  --surface-3: #e5eef7;
+  --bg-raised: #e6f0fa;
   --text: #10222d;
   /* #495d6a, not #4e6370: over the hero's decorative wash the lighter value
      measured 4.41:1 (hero description) and 4.49:1 (source-bar label) in light
@@ -43,9 +59,19 @@
   --muted: #495d6a;
   --accent: #ef6f00;
   --accent-ink: #a34a00;
+  --accent-hover: #a34a00;
   --accent-2: #0f9b8e;
   --danger: #b13030;
   --danger-ink: #a02b2b;
+  --alarm: #b13030;
+  --alarm-bg: #ffe8e8;
+  --alarm-ink: #7a1717;
+  --ok: #087d73;
+  --ok-bg: #ddf8f5;
+  --ok-ink: #074e48;
+  --warning: #8a5700;
+  --warning-bg: #fff2cf;
+  --border-strong: #6b7f99;
   --border: #c6d8e7;
   --control-border: #6b7f99;
   --shadow: rgba(20, 30, 40, 0.12);
@@ -174,6 +200,7 @@ h1 {
 }
 
 .file-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -187,6 +214,18 @@ h1 {
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.file-input-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .file-btn:hover {
@@ -280,6 +319,31 @@ button,
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--accent-2) 12%, var(--surface));
 }
+
+.challenge-callout {
+  margin: -0.5rem 0 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  font-weight: 700;
+}
+
+.challenge-callout a { color: var(--text); }
+.challenge-host { padding: 0; overflow: hidden; }
+.lecture-reading {
+  width: min(1180px, 95vw);
+  margin: 0 auto 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 10px 24px var(--shadow);
+}
+.lecture-reading h2 { margin-top: 0; }
+.student-workspace select { appearance: auto; background-image: none; }
+.student-workspace .action-btn.primary { color: #1b1004; }
 
 .row {
   display: grid;

@@ -1,5 +1,5 @@
 {
-  "scope": "beginner front-section: one patch per rendered verdict",
+  "scope": "beginner front-section and carrier survival: one patch per rendered verdict",
   "observations": [
     {
       "id": "M1",
@@ -8,8 +8,8 @@
       "owningTest": "step 3 control: the same read of the untouched original returns nothing",
       "observed": "KILLED",
       "baselinePassed": true,
-      "bundleBefore": "5c93367c32e5e9a23ce48053075f33674b55b8df0d9195ea1f740d98d817c044",
-      "bundleMutated": "26d807598e82ea196d713c55a9118f6936c47228924fe363a4f137690b05cde3",
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "2395d502cade6510b8e848d9052398512782ac2413a8dd0b795cc0d6d8cbcf39",
       "exitCode": 1
     },
     {
@@ -19,8 +19,8 @@
       "owningTest": "step 4: the detector reports nothing found on both pictures",
       "observed": "KILLED",
       "baselinePassed": true,
-      "bundleBefore": "5c93367c32e5e9a23ce48053075f33674b55b8df0d9195ea1f740d98d817c044",
-      "bundleMutated": "f2c8d5134ade076ad7e8dc505d59556d3f5c815e3253f10214714d8913c0dacc",
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "40fba6726053588512305bfcc83ee06338722efb41a05563c4286cee7cf3ca44",
       "exitCode": 1
     },
     {
@@ -30,8 +30,8 @@
       "owningTest": "step 5: filling the picture to capacity IS reported",
       "observed": "KILLED",
       "baselinePassed": true,
-      "bundleBefore": "5c93367c32e5e9a23ce48053075f33674b55b8df0d9195ea1f740d98d817c044",
-      "bundleMutated": "ba9330ee57c6585c4b69fb48e5ccfabc5838f3f0c67c9e9a2c7888f9bb8ac341",
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "433e8a3da00da8fcd31d1da5b8462d70e9d8c4b256a21617450ba95be1205755",
       "exitCode": 1
     },
     {
@@ -41,8 +41,8 @@
       "owningTest": "step 1: hiding the sentence really changes the picture",
       "observed": "KILLED",
       "baselinePassed": true,
-      "bundleBefore": "5c93367c32e5e9a23ce48053075f33674b55b8df0d9195ea1f740d98d817c044",
-      "bundleMutated": "0d74bc9fa991ebce7abf93ea0aaa05f971da45e5a6f622fb1619eac221c5534a",
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "87c7ca5d21c912cf2de239899c5b35bf7bfb0d20e293cc8d84854f5582b5aba3",
       "exitCode": 1
     },
     {
@@ -52,8 +52,96 @@
       "owningTest": "step 3: the sentence comes back out of the picture",
       "observed": "KILLED",
       "baselinePassed": true,
-      "bundleBefore": "5c93367c32e5e9a23ce48053075f33674b55b8df0d9195ea1f740d98d817c044",
-      "bundleMutated": "8d60d96850b69a25e68d14c952ff1d170ff6166355aedd17289a10fb68c634cf",
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "1255a081015d0233119967185f3a3e26b480db15be6244704f66229a03fab55c",
+      "exitCode": 1
+    },
+    {
+      "id": "SV1",
+      "why": "a \"PNG reload\" row that actually re-encodes lossily",
+      "file": "src/main.ts",
+      "owningTest": "survival: exact PNG reload recovers the message with no bit errors",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "105733cd3296d315d1c6af3d3045a162728a86ac4ce60d06cb702f53fdc5d45c",
+      "exitCode": 1
+    },
+    {
+      "id": "SV2",
+      "why": "an authentication failure reported as a carrier failure",
+      "file": "src/lib/survival.ts",
+      "owningTest": "survival: an altered ciphertext is an authentication failure, not a carrier failure",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "c227d0296cde47e2b27ebf11aac26f3443d1f8f56321d430a072e18fa5804012",
+      "exitCode": 1
+    },
+    {
+      "id": "SV3",
+      "why": "a bit-error count that never compares the bits",
+      "file": "src/lib/survival.ts",
+      "owningTest": "survival: JPEG re-encoding is measured, not assumed",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "0619de432234cc897a40631f8b4842a1bc6adbb202bbe6f4da7cc05fb51e42d6",
+      "exitCode": 1
+    },
+    {
+      "id": "SV4",
+      "why": "a plaintext packet reported recovered without comparing its text",
+      "file": "src/lib/survival.ts",
+      "owningTest": "survival: a body bit flip in a plaintext carrier alters the message",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "09ddd66b69575685ef2bf2184b44c7f4d3b116ed1bddfaa81e4fe6901277ad10",
+      "exitCode": 1
+    },
+    {
+      "id": "SV5",
+      "why": "a size-changing transformation reported as a same-size distortion",
+      "file": "src/lib/survival.ts",
+      "owningTest": "survival: crop, resize and noise each report a measured outcome",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "abbebe603ae092eb3955d63bbdc328b48ec4fef4cdb8b724ff85cb34733cf079",
+      "exitCode": 1
+    },
+    {
+      "id": "SV6",
+      "why": "a comparison that runs with nothing embedded",
+      "file": "src/main.ts",
+      "owningTest": "survival: refuses before a message is embedded",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "98e20f999388eaf3a930177077e204ffd2d8d070846bc0b8115837620f86fc9f",
+      "exitCode": 1
+    },
+    {
+      "id": "SV7",
+      "why": "a detection score labelled as an extraction probability",
+      "file": "src/main.ts",
+      "owningTest": "survival: the detection score is not presented as an extraction probability",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "65ee6dca9209e4691d113a4d9a29a99e0de17532067164cf3600fe3d478682d0",
+      "exitCode": 1
+    },
+    {
+      "id": "SV8",
+      "why": "in-memory DCT extraction described as a saved-JPEG round trip",
+      "file": "src/main.ts",
+      "owningTest": "survival: in-memory DCT extraction is never reported as a saved-JPEG round trip",
+      "observed": "KILLED",
+      "baselinePassed": true,
+      "bundleBefore": "7aa71b846c37f049c011281c47a9ce9ad276ebecc2c3630d252c9813235ae927",
+      "bundleMutated": "751b7a565f450b502d63f3bd16e688a25a809d26ffcb3e6ee4196e0e660c8fb9",
       "exitCode": 1
     }
   ]

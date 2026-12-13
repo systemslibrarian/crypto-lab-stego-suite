@@ -19,9 +19,10 @@ export const NARROW = { width: 380, height: 800 };
  *  1. NOTHING IS INJECTED INTO THE PAGE BEFORE A SCAN. The gate this file
  *     replaces called `revealAll`, which forced the `.deep-dive` disclosure
  *     open and stripped `[hidden]` off everything — including the two `<input
- *     type="file">` elements that are deliberately hidden behind their
- *     `.file-btn` labels, so every scan ran against a page with two bare file
- *     pickers no visitor ever sees. It also injected `animation-duration: 0s` /
+ *     type="file">` elements. Those controls now remain visually clipped but
+ *     keyboard focusable inside their labelled `.file-btn` controls. The old
+ *     probe exposed them as two bare file pickers no visitor ever sees. It also
+ *     injected `animation-duration: 0s` /
  *     `transition-duration: 0s`, so the suite was structurally incapable of
  *     observing a transition or theme-swap defect.
  *
@@ -528,4 +529,19 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#cover-sample').click();
   await expect(page.locator('#cover-source-name')).toContainText('256');
   await scan(page, `${theme} / cover re-seeded`);
+
+  // ── Challenge and Further reading ─────────────────────────────────────
+  await expect(page.locator('#lecture-reading')).toBeVisible();
+  await expect(page.locator('main #lecture-reading')).toHaveCount(0);
+  const worked = page.locator('#student-worked');
+  if ((await worked.getAttribute('open')) === null) await worked.locator('summary').click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 180_000 });
+  await scan(page, `${theme} / Challenge result and Further reading`);
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 2\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+  await scan(page, `${theme} / Challenge error`);
 }
