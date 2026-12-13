@@ -342,6 +342,10 @@ button,
   box-shadow: 0 10px 24px var(--shadow);
 }
 .lecture-reading h2 { margin-top: 0; }
+.lecture-reading a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .student-workspace select { appearance: auto; background-image: none; }
 .student-workspace .action-btn.primary { color: #1b1004; }
 
@@ -529,16 +533,6 @@ small {
   .hero {
     padding: 0.9rem;
   }
-
-  /* The shared header's two fixed icon actions leave the brand only a few
-     pixels of spare width at the 320px reflow floor. Linux's wider fallback
-     monospace used that remainder and pushed the document two pixels wide in
-     CI. Let the decorative brand gap give ground before page reflow does. */
-  .cl-topbar { gap: 0.5rem; }
-  .cl-brand { min-width: 0; gap: 0.6rem; overflow: hidden; }
-  .cl-brand-text { min-width: 0; overflow: hidden; }
-  .cl-title,
-  .cl-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   button,
   .file-btn {
