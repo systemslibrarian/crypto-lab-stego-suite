@@ -530,6 +530,14 @@ small {
     padding: 0.9rem;
   }
 
+  /* The shared header's two fixed icon actions leave the brand only a few
+     pixels of spare width at the 320px reflow floor. Linux's wider fallback
+     monospace used that remainder and pushed the document two pixels wide in
+     CI. Let the decorative brand gap give ground before page reflow does. */
+  .cl-topbar { gap: 0.5rem; }
+  .cl-brand { min-width: 0; gap: 0.6rem; }
+  .cl-brand-text { min-width: 0; }
+
   button,
   .file-btn {
     min-height: 44px;
