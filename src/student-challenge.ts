@@ -126,7 +126,7 @@ export function mountStegoChallenge(panel: HTMLElement): { dispose(): void } {
   return mountStudentWorkspace(section, {
     exercises,
     kind: "Distinguish",
-    level: "Intermediate",
+    level: "Beginner",
     heading: "Challenge",
     kicker: "STUDENT-WRITTEN PYTHON",
     goal: "Write a detector, run it on fresh hidden classes, and measure how often this narrow statistic is right.",
