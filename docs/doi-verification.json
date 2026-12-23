@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-12",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 metadata check already recorded in this repository (Crossref, with DataCite for the arXiv DOI). No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json. The first five were taken from the citations and the 12 December 2026 metadata check already recorded in this repository (Crossref, with DataCite for the arXiv DOI); no new lookup was made for them. The three records checked on 23 December 2026 (10.1117/12.465263, 10.1109/5.771065 and 10.1186/1687-417x-2014-1) were taken from OpenAlex, as their metadataSource fields say.",
   "records": [
     {
       "doi": "10.1007/10719724_5",
@@ -74,6 +74,56 @@
       "citation": "Benedikt Boehm, “StegExpose - A Tool for Detecting LSB Steganography,” arXiv, 2014.",
       "metadataSource": "DataCite, as recorded in this repository on 12 December 2026",
       "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1117/12.465263",
+      "title": "Practical steganalysis of digital images: state of the art",
+      "authors": [
+        "Jessica Fridrich",
+        "Miroslav Goljan"
+      ],
+      "year": 2002,
+      "venue": "Proceedings of SPIE",
+      "volume": "4675",
+      "pages": "1-13",
+      "catalogId": "CL27425",
+      "citation": "Jessica Fridrich and Miroslav Goljan, “Practical Steganalysis of Digital Images: State of the Art,” Security and Watermarking of Multimedia Contents IV, Proceedings of SPIE, vol. 4675, 2002, pp. 1–13.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1117/12.465263",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/5.771065",
+      "title": "Information hiding-a survey",
+      "authors": [
+        "Fabien A. P. Petitcolas",
+        "Ross J. Anderson",
+        "Markus G. Kuhn"
+      ],
+      "year": 1999,
+      "venue": "Proceedings of the IEEE",
+      "volume": "87",
+      "issue": "7",
+      "pages": "1062-1078",
+      "catalogId": "CL18600",
+      "citation": "Fabien A. P. Petitcolas, Ross J. Anderson and Markus G. Kuhn, “Information Hiding—A Survey,” Proceedings of the IEEE, vol. 87, no. 7, 1999, pp. 1062–1078.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/5.771065",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1186/1687-417x-2014-1",
+      "title": "Universal distortion function for steganography in an arbitrary domain",
+      "authors": [
+        "Vojtěch Holub",
+        "Jessica Fridrich",
+        "Tomáš Denemark"
+      ],
+      "year": 2014,
+      "venue": "EURASIP Journal on Information Security",
+      "volume": "2014",
+      "catalogId": "CL18596",
+      "citation": "Vojtěch Holub, Jessica Fridrich and Tomáš Denemark, “Universal Distortion Function for Steganography in an Arbitrary Domain,” EURASIP Journal on Information Security, vol. 2014, 2014, article 1.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1186/1687-417x-2014-1",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }

@@ -4,11 +4,17 @@ import { EXHIBIT_NOTES, READING_LIST, withReading } from "./reading";
 
 const expected = [
   "10.1007/10719724_5",
+  "10.1117/12.465263",
   "10.1007/3-540-45496-9_21",
   "10.1007/978-1-4684-4730-9_5",
+  "10.1109/5.771065",
   "10.1109/TIFS.2012.2190402",
+  "10.1186/1687-417x-2014-1",
   "10.48550/arXiv.1410.6656",
 ] as const;
+
+/** The first five sources were checked on 12 December 2026; the three added later on 23 December 2026. */
+const added = new Set<string>(["10.1117/12.465263", "10.1109/5.771065", "10.1186/1687-417x-2014-1"]);
 
 /** The exhibits the notes name, with the element id of each on the page. */
 const exhibitIds: Readonly<Record<string, string>> = {
@@ -22,12 +28,12 @@ const exhibitIds: Readonly<Record<string, string>> = {
 };
 
 describe("Further reading data", () => {
-  it("pins the five selected catalog sources and registry check date", () => {
+  it("pins the eight selected catalog sources and registry check dates", () => {
     expect(READING_LIST.map((record) => record.doi)).toEqual(expected);
     expect(READING_LIST.map((record) => record.catalogId)).toEqual([
-      "CL18608", "CL18616", "CL29764", "CL27600", "ARX-1410.6656v1",
+      "CL18608", "CL27425", "CL18616", "CL29764", "CL18600", "CL27600", "CL18596", "ARX-1410.6656v1",
     ]);
-    expect(READING_LIST.every((record) => record.checkedUtc === "2026-12-12")).toBe(true);
+    expect(READING_LIST.every((record) => record.checkedUtc === (added.has(record.doi) ? "2026-12-23" : "2026-12-12"))).toBe(true);
     const page = readFileSync("index.html", "utf8");
     const markup = page.slice(
       page.indexOf("<!-- BEGIN GENERATED FURTHER READING -->"),

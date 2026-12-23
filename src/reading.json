@@ -8,6 +8,14 @@
     "note": "Exhibit 2 — LSB Substitution: Sections four point one and four point two explain how replacement changes adjacent value-pair counts and motivates the LSB walkthrough. Exhibit 3 — Chi-Squared Steganalysis: Section four point two gives the pair-count chi-square attack that this exhibit implements as a deliberately narrow classroom detector. Challenge: The pair-count attack gives the statistic that the worked program uses to tell a cover from a full LSB fill."
   },
   {
+    "label": "Exhibit 2 — LSB Substitution, Exhibit 3 — Chi-Squared Steganalysis, Challenge",
+    "citation": "Jessica Fridrich and Miroslav Goljan, “Practical Steganalysis of Digital Images: State of the Art,” Security and Watermarking of Multimedia Contents IV, Proceedings of SPIE, vol. 4675, 2002, pp. 1–13.",
+    "doi": "10.1117/12.465263",
+    "catalogId": "CL27425",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 2 — LSB Substitution: The review concludes from recent detectors that bit replacement, the method this exhibit uses, is inherently insecure, with safe capacities far smaller than previously thought. Exhibit 3 — Chi-Squared Steganalysis: It classifies practical detectors, among them histogram analysis, the family of this exhibit’s pair-count test, and RS steganalysis, which uses spatial correlations in the image and is one of the stronger detectors the exhibit’s callout names. Challenge: Besides histogram analysis it reviews detectors that use spatial correlations in the image, another kind of evidence a Challenge program can look for."
+  },
+  {
     "label": "Exhibit 4 — DCT-Domain Embedding",
     "citation": "Andreas Westfeld, “F5—A Steganographic Algorithm,” Lecture Notes in Computer Science, 2001, pp. 289–302.",
     "doi": "10.1007/3-540-45496-9_21",
@@ -24,12 +32,28 @@
     "note": "Exhibit 1 — Steganography vs Cryptography: The prisoners-and-warden model separates covert communication from ordinary secrecy and supplies the threat vocabulary used here. Exhibit 6 — Steganography in the Real World: The active warden and authentication discussion frames the real-world distinction between hiding, detecting and disrupting a channel."
   },
   {
+    "label": "Exhibit 1 — Steganography vs Cryptography, Exhibit 6 — Steganography in the Real World",
+    "citation": "Fabien A. P. Petitcolas, Ross J. Anderson and Markus G. Kuhn, “Information Hiding—A Survey,” Proceedings of the IEEE, vol. 87, no. 7, 1999, pp. 1062–1078.",
+    "doi": "10.1109/5.771065",
+    "catalogId": "CL18600",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 1 — Steganography vs Cryptography: The survey sets encryption, which conceals the content of a message, beside techniques that conceal its sender, its receiver or its very existence. Exhibit 6 — Steganography in the Real World: It covers imperceptible marks that carry a copyright notice or serial number in audio, video and pictures, and warns that many hiding techniques are surprisingly easy to circumvent."
+  },
+  {
     "label": "Exhibit 5 — Adaptive Embedding",
     "citation": "Jessica Fridrich and Jan Kodovsky, “Rich Models for Steganalysis of Digital Images,” IEEE Transactions on Information Forensics and Security, vol. 7, no. 3, 2012, pp. 868–882.",
     "doi": "10.1109/TIFS.2012.2190402",
     "catalogId": "CL27600",
     "checkedUtc": "2026-12-12",
     "note": "Exhibit 5 — Adaptive Embedding: The residual filters, quantization and ensemble model show how modern steganalysis uses many local residual features rather than one global statistic."
+  },
+  {
+    "label": "Exhibit 5 — Adaptive Embedding",
+    "citation": "Vojtěch Holub, Jessica Fridrich and Tomáš Denemark, “Universal Distortion Function for Steganography in an Arbitrary Domain,” EURASIP Journal on Information Security, vol. 2014, 2014, article 1.",
+    "doi": "10.1186/1687-417x-2014-1",
+    "catalogId": "CL18596",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 5 — Adaptive Embedding: UNIWARD computes the embedding distortion as a sum of relative changes in a directional filter bank decomposition, which pushes changes into textures and noisy regions and away from smooth regions and clean edges; its spatial-domain form, S-UNIWARD, is the richer distortion model that this exhibit’s Sobel texture map simplifies."
   },
   {
     "label": "Exhibit 3 — Chi-Squared Steganalysis, Exhibit 5 — Adaptive Embedding, Challenge",
