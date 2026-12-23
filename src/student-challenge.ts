@@ -112,7 +112,7 @@ const exercises: StudentExercise<0 | 1>[] = [
     label: "Cover or full LSB fill",
     description: "Your program gets one 64 × 64 picture. Return 0 if it is an untouched cover, or 1 if every least significant bit was replaced with a random bit (a full LSB fill).",
     inputHint: "Each game flips a fair coin. On 0 you get a cover; on 1 you get a cover after a full LSB fill: every red, green and blue value gets a random last bit. The cover is new in every game: the lab's sample picture with a random seed and size, cut to a random 64 × 64 window.",
-    apiHint: "oracle.image() returns a dict: width (64), height (64), rgb (12,288 bytes: red, green and blue of each pixel, row by row), payload_rate (always 1: the whole picture is filled) and threshold (0.5, the score limit of Exhibit 3). You may call it once in each game. Return exactly 0 or 1.",
+    apiHint: "oracle.image() returns a dict: width (64), height (64), rgb (12,288 bytes: red, green and blue of each pixel, row by row), payload_rate (1 in every game, also for a cover; it means that a fill replaces every last bit) and threshold (0.5, the score limit of Exhibit 3). You may call it once in each game. Return exactly 0 or 1.",
     metric: {
       kind: "distinguishing",
       explanation: "Success rate: the share of games your program answered correctly. Advantage = 2 × success rate − 1. A program that always returns the same number is right in about half of the games, so its advantage is about 0.",
@@ -120,7 +120,7 @@ const exercises: StudentExercise<0 | 1>[] = [
     card: withReading("challenge", {
       construction: "The lab's sample-picture generator (the one the exhibits use) and the lab's LSB replacement from Exhibit 2, filling all 12,288 colour values.",
       game: "A fair coin picks cover (0) or full LSB fill (1). Your program sees only the picture's bytes and must say which one it is.",
-      budget: "One image() call per game. An argument, a second call, a wrong answer, an error or the time limit stops the run without a result.",
+      budget: "One image() call per game. An argument, a second call, an answer that is not 0 or 1, an error or the time limit stops the run without a result.",
       predict: "Before you run: how often do you expect the pair-count test of Exhibit 3 to be right here? How often is a program right that always returns 0?",
     }),
     starter: jsStarter,

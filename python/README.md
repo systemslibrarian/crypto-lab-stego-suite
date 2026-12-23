@@ -49,7 +49,7 @@ As on the page:
 
 - `image()` takes no argument, and you may call it once in each game.
 - Each game may take at most 4 seconds.
-- An argument, a second call, a wrong answer, an error or the time limit stops the whole run, even if
+- An argument, a second call, an answer that is not 0 or 1, an error or the time limit stops the whole run, even if
   your program catches the error. A stopped game is never counted as a loss.
 - Your program runs in a separate Python process. It gets `oracle.image` and nothing else: the
   hidden bit, the cover and the payload bits stay in the game's process.
