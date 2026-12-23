@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Stego Suite demonstrates three steganographic techniques — LSB (Least Significant Bit) substitution, F5-inspired DCT-domain embedding, and WOW-inspired adaptive steganography — alongside corresponding steganalysis ideas. Steganography hides the existence of a message rather than its content, making it fundamentally different from encryption. The demo covers the complete hiding-and-detection cycle: embed a payload, attempt detection with a chi-squared test, compare sequential vs adaptive embedding strategies, and examine real-world deployments from printer tracking dots to malware covert channels. Its Challenge lets students write a Python distinguisher, run it against fresh cover-or-full-fill trials, and measure the implemented pair-count detector’s result rather than treating one score as proof.
+Stego Suite demonstrates three steganographic techniques — LSB (Least Significant Bit) substitution, F5-inspired DCT-domain embedding, and WOW-inspired adaptive steganography — alongside corresponding steganalysis ideas. Steganography hides the existence of a message rather than its content, making it fundamentally different from encryption. The demo covers the complete hiding-and-detection cycle: embed a payload, attempt detection with a chi-squared test, compare sequential vs adaptive embedding strategies, and examine real-world deployments from printer tracking dots to malware covert channels. Its Challenge lets students write a Python program that tells a fresh cover from a full LSB fill, run it on many fresh games, and measure how often it is right instead of trusting one score.
 
 ## When to Use It
 
@@ -32,7 +32,7 @@ Interactive teaching aids build the intuition before the machinery:
 4. **DCT-domain embedding** — a primer defining a DCT coefficient as "how much of a given wave pattern this 8×8 block contains," plus a live basis-pattern thumbnail that previews the wave a coefficient controls when you hover a heatmap cell.
 5. **Adaptive embedding** — a side-by-side **noise-residual view** (what a modern high-pass detector sees) contrasting sequential vs adaptive, so adaptive's changes visibly hide in texture while sequential's stand out on the smooth sky; the texture cost-map legend states the takeaway directly (green = textured = cheap to hide in; red = smooth = risky) and rings where adaptive placed its first bits.
 6. **Steganography in the real world** — printer metadata, watermarking, network channels, malware channels, operational steganalysis, and the legal and ethical boundary.
-7. **Challenge** — implement `def adversary(oracle) -> int:` in Python, distinguish the fixed cover from fresh full-capacity LSB fills, and compare the known pair-count program with a constant half-baseline control.
+7. **Challenge** — write `def adversary(oracle) -> int:` in Python, tell a fresh cover from a fresh full LSB fill, and compare the worked pair-count program with two controls that stay near 50%.
 
 ## What Can Go Wrong
 
@@ -71,6 +71,15 @@ npm run dev
 
 The Challenge uses shared panel/runner release `2026.12.10.1` from immutable commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8` and self-hosted Pyodide `314.0.8`, loaded only on the first Run. The dependency-free `python/` kit contains the oracle, native runner, starter, worked detector, shared helpers, cross-runtime fixtures, and tests.
 
+## Challenge: tell a cover from a full LSB fill
+
+Each game flips a fair coin. On 0 the program gets a cover: a new picture from the lab's sample-picture generator with a random seed and size (64 to 127 pixels each way), cut to a random 64 × 64 window. On 1 it gets a new cover after a full LSB fill: every red, green and blue value gets a random last bit. Because the cover is new in every game, a program cannot win by remembering an earlier picture.
+
+- **The program gets** `oracle.image()`, once per game: `width` and `height` (64), `rgb` (12,288 bytes, red, green and blue of each pixel, row by row), `payload_rate` (always 1) and `threshold` (0.5, the score limit of Exhibit 3).
+- **It returns** exactly `0` (cover) or `1` (full LSB fill). It wins a game when it returns the hidden bit. An argument, a second call, a wrong answer, an error or the 4-second time limit stops the run without a result.
+- **Predicted results.** The worked program uses the pair-count test of Exhibit 3 and is right in nearly every game, because a full fill makes the counts in every pair (2k, 2k + 1) almost equal and these computer-made covers have very unequal pairs. The same program with the pairs shifted by one value, and a constant answer, both stay near 50%. Other signs of LSB replacement, such as noise in smooth areas (Exhibit 5), can also do better than 50%.
+- **The Python kit** (`python/`, also offered as a download on the page) plays the same game on your own computer: `python3 run_game.py solutions/pair_detector.py`. It runs the program in a separate Python process that gets only `image()`.
+
 ## Related Demos
 
 - [crypto-lab-j-uniward](https://systemslibrarian.github.io/crypto-lab-j-uniward/) — J-UNIWARD adaptive DCT-domain embedding, the modern successor to the techniques shown here.
@@ -105,9 +114,9 @@ The pure logic is in `src/lib/survival.ts`, covered by unit tests. `e2e/survival
 
 ## Engineering
 
-The steganographic, cryptographic, DCT, and steganalysis core lives in dependency-free, fully unit-tested modules under [`src/lib`](src/lib); `src/main.ts` is the DOM/canvas layer. The suite now contains **71 Vitest tests, 4 native Python-kit tests, and 54 production Playwright browser/accessibility tests**. It also runs **17 Tier A Challenge source mutations** and preserves all **13 existing rendered-verdict mutations**. The Challenge mutations build every mutant, require the `index-<hash>.js` production bundle to change, fail the named owning test, and verify exact source and bundle restoration.
+The steganographic, cryptographic, DCT, and steganalysis core lives in dependency-free, fully unit-tested modules under [`src/lib`](src/lib); `src/main.ts` is the DOM/canvas layer. The suite now contains **75 Vitest tests, 18 native Python-kit tests, and 56 production Playwright browser/accessibility tests**. It also runs **24 Tier A Challenge source mutations** and preserves all **13 existing rendered-verdict mutations**. The Challenge mutations build every mutant, require the `index-<hash>.js` production bundle to change, fail the named owning test, and verify exact source and bundle restoration.
 
-The initial HTML, entry CSS, and entry JavaScript total 60,025 gzip bytes, an increase of 29,688 gzip bytes over the 30,337-byte pre-Challenge build. The lazy runner chunk is 9,352 gzip bytes. Pyodide’s self-hosted assets total 13,411,533 raw bytes and are absent from the request graph until the first Run.
+The initial HTML, entry CSS, and entry JavaScript total 60,886 gzip bytes (measured with gzip -9), an increase of 30,549 gzip bytes over the 30,337-byte pre-Challenge build. The lazy runner chunk is 9,352 gzip bytes. Pyodide’s self-hosted assets total 13,411,533 raw bytes and are absent from the request graph until the first Run.
 
 Additional npm scripts:
 

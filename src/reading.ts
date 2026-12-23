@@ -68,8 +68,8 @@ export const READING_DATA = {
       { paper: "prisoners", why: "The active warden and authentication discussion frames the real-world distinction between hiding, detecting and disrupting a channel." },
     ],
     challenge: [
-      { paper: "pairAttack", why: "The pair-count attack supplies the statistic used to distinguish a fixed cover from full-capacity random LSB replacement." },
-      { paper: "stegExpose", why: "Its threshold and ROC treatment explains why the Challenge reports measured success rather than treating one score as proof of a message." },
+      { paper: "pairAttack", why: "The pair-count attack gives the statistic that the worked program uses to tell a cover from a full LSB fill." },
+      { paper: "stegExpose", why: "It measures LSB detectors at many thresholds on many images, which is why the Challenge measures a success rate instead of trusting one score." },
     ],
   },
   labels: {

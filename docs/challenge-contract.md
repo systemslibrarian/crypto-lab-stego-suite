@@ -4,20 +4,24 @@ Research was completed in the hub’s `distinguish-2` batch before this implemen
 
 ## Game
 
-- Objective: distinguish the lab’s deterministic sample cover from that cover after full-capacity spatial LSB replacement.
+- Objective: distinguish a fresh cover (a 64 by 64 window of the lab’s sample picture with a fresh seed and size) from a fresh cover after full-capacity spatial LSB replacement.
 - Entry point: `def adversary(oracle) -> int:`.
-- Return schema: exact Python integer `0` for cover or `1` for full LSB fill. Booleans and every other value fail closed.
+- Return schema: Python integer `0` for cover or `1` for full LSB fill. As in every distinguishing game of the shared runner, `True` and `False` are read as 1 and 0; every other value fails closed.
 - Success event: the returned class equals the fresh fair hidden bit.
 - Oracle: `image()` takes no argument, may be called once, and returns copied `width`, `height`, `rgb`, `payload_rate`, and `threshold` fields. The RGB value is a byte string of exactly `width * height * 3` bytes in pixel-major red, green, blue order.
 - Invalid calls: arguments, a second call, malformed construction output, calls after completion, and calls after an earlier failure are rejected. Failures are sticky.
 
 ## Sampling and measurement
 
-Every trial samples a fresh fair class. The cover class uses the declared 64 by 64 sample generated with seed 37. The marked class additionally samples a fresh independent bit for every RGB channel and passes those bits through the lab’s existing `embedBitsSpatial` implementation. Every deliberate run receives a new run identifier and fresh trials.
+Every trial samples a fresh fair class and a fresh cover. Twelve random bytes (crypto.getRandomValues on the page, `secrets` in the kit) give the cover’s seed (32 bits), the generator’s width and height (64 to 127) and the 64 by 64 window inside that picture; `createSampleImageData` draws the picture. The marked class additionally samples a fresh independent bit for every RGB channel and passes those bits through the lab’s existing `embedBitsSpatial` implementation.
 
-The chance success baseline is one half. The panel reports success, signed distinguishing advantage `2 * success - 1`, and the shared runner’s Wilson success interval with its transformed advantage interval. The constant-zero control is exactly one half over a paired fair prior.
+The first version used one fixed cover (seed 37, 64 by 64). A program could then win every game without any steganalysis: compare the picture with the published hash of that cover, or remember a row seen in an earlier game of the same batch (the Python worker is kept between games). With a fresh seed alone the top 26 rows (the smooth sky, which does not depend on the seed) would still repeat, so the size and window are fresh as well. Browser, unit and kit tests check that such programs stay near one half.
 
-The known program reproduces the lab’s existing adjacent-pair chi-square calculation and returns one when its upper-tail score exceeds the public classroom threshold. Four hundred deterministic contract trials produced 400 correct classifications, so the browser acceptance range is at least 38 correct out of 40 for the known program and 30–70 correct out of 100 for the random fair-prior behavior of a constant answer.
+The kit runs the student program in a separate Python process that only receives `image()`; the game object, the hidden bit, the cover and the payload stay in the parent process.
+
+The chance success baseline is one half. The panel reports success, signed distinguishing advantage `2 * success - 1`, and the shared runner’s Wilson success interval with its transformed advantage interval. Two controls stay at one half: the constant answer (exactly one half over a paired fair prior) and the worked program with its pairs shifted by one value, (1, 2), (3, 4), …, which LSB replacement does not equalize.
+
+The known program reproduces the lab’s existing adjacent-pair chi-square calculation and returns one when its upper-tail score exceeds the public classroom threshold. In 400 sampled games the largest cover score was about 1.3e-7 and the smallest full-fill score about 0.99 (kit sampler, measured once), so the program is right in nearly every game. The browser acceptance range is at least 38 correct out of 40 for the known program, 30–70 correct out of 100 for a constant answer, and 10–30 out of 40 for the remembering program and the shifted-pair control.
 
 ## Source boundary and blocked accuracy decision
 

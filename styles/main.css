@@ -348,6 +348,13 @@ button,
 }
 .student-workspace select { appearance: auto; background-image: none; }
 .student-workspace .action-btn.primary { color: #1b1004; }
+/* The lab draws every button full width. In the Challenge panel the shared layout puts
+   buttons side by side; full width squeezed the editor's label into a narrow column. */
+#challenge button { width: auto; }
+/* #challenge and #share= links scroll to the panel: keep its heading below the sticky header. */
+#challenge { scroll-margin-top: 5rem; }
+/* Code fonts must not join ->, == or <= into one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 .row {
   display: grid;

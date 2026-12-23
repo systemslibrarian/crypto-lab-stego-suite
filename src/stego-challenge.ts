@@ -18,10 +18,28 @@ export interface StegoChallengeFixture {
   readonly payloadRate: number;
 }
 
+/** Every picture the student receives is 64 by 64 pixels. */
 const WIDTH = 64;
 const HEIGHT = 64;
-const SAMPLE_SEED = 37;
 const PAYLOAD_RATE = 1;
+/**
+ * The cover is new in every game, so that no program can win by remembering an
+ * earlier picture. The lab's own sample-picture generator draws a picture with a
+ * fresh seed and a fresh size (64 to 127 pixels each way), and the game cuts a
+ * fresh 64 by 64 window out of it. The top rows of the generator's picture are a
+ * smooth sky that does not depend on the seed; the fresh size and window move
+ * that sky in every game.
+ */
+export const SOURCE_SIZES = 64;
+export const COVER_PARAMETER_BYTES = 12;
+
+export interface CoverParameters {
+  readonly seed: number;
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+  readonly x: number;
+  readonly y: number;
+}
 
 const webPlatform: StegoChallengePlatform = {
   randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
@@ -70,8 +88,38 @@ export function detectorGuess(width: number, height: number, rgb: Uint8Array): B
   return chiSquaredSteganalysis(imageFromRgb(width, height, rgb)).pEmbed > DETECT_THRESHOLD ? 1 : 0;
 }
 
+/**
+ * Read the cover's seed, source size and window from 12 random bytes (big-endian):
+ * bytes 0-3 the seed, 4-5 the width, 6-7 the height, 8-9 the window's left edge,
+ * 10-11 its top edge. The modulo bias of a 16-bit value is below 0.1 percent.
+ */
+export function coverParameters(random: Uint8Array): CoverParameters {
+  if (!(random instanceof Uint8Array) || random.length !== COVER_PARAMETER_BYTES) {
+    throw new Error("Random source returned an invalid cover sample.");
+  }
+  const word = (at: number): number => (random[at]! << 8) | random[at + 1]!;
+  const seed = ((random[0]! << 24) | (random[1]! << 16) | (random[2]! << 8) | random[3]!) >>> 0;
+  const sourceWidth = WIDTH + (word(4) % SOURCE_SIZES);
+  const sourceHeight = HEIGHT + (word(6) % SOURCE_SIZES);
+  const x = word(8) % (sourceWidth - WIDTH + 1);
+  const y = word(10) % (sourceHeight - HEIGHT + 1);
+  return { seed, sourceWidth, sourceHeight, x, y };
+}
+
+/** The lab's sample picture for these parameters, cut to the 64 by 64 window. */
+export function sampleCover(parameters: CoverParameters): ImageData {
+  const { seed, sourceWidth, sourceHeight, x, y } = parameters;
+  const source = createSampleImageData(sourceWidth, sourceHeight, seed);
+  const pixels = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
+  for (let row = 0; row < HEIGHT; row += 1) {
+    const start = ((y + row) * sourceWidth + x) * 4;
+    pixels.set(source.data.subarray(start, start + WIDTH * 4), row * WIDTH * 4);
+  }
+  return new ImageData(pixels, WIDTH, HEIGHT);
+}
+
 function productionFixture(bit: Bit, platform: StegoChallengePlatform): StegoChallengeFixture {
-  const cover = createSampleImageData(WIDTH, HEIGHT, SAMPLE_SEED);
+  const cover = sampleCover(coverParameters(platform.randomBytes(COVER_PARAMETER_BYTES)));
   if (bit === 0) {
     return { bit, width: WIDTH, height: HEIGHT, rgb: rgbFromImage(cover), payloadRate: PAYLOAD_RATE };
   }
@@ -127,7 +175,7 @@ export function createStegoChallenge(
         transcript.push({
           method: "image",
           input: "none",
-          output: `${sample.width} by ${sample.height} copied RGB image and public full-capacity preset`,
+          output: `a ${sample.width} by ${sample.height} picture (${sample.rgb.length.toLocaleString("en-US")} colour values), payload_rate ${sample.payloadRate}, threshold ${DETECT_THRESHOLD}`,
         });
         return {
           width: sample.width,
@@ -145,8 +193,8 @@ export function createStegoChallenge(
       const won = guess === bit;
       return {
         won,
-        title: won ? "Correct classification" : "Incorrect classification",
-        detail: `Your guess was ${guess}; this trial used class ${bit}.`,
+        title: won ? "Correct answer" : "Wrong answer",
+        detail: `You returned ${guess}. This game's picture was ${bit === 0 ? "a cover (0)" : "a full LSB fill (1)"}.`,
         queries: transcript.map((entry) => ({ ...entry })),
         distinguishing: { bit, guess },
         record: {

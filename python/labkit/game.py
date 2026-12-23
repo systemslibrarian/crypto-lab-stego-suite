@@ -1,21 +1,54 @@
-"""Native mirror of the Stego Suite cover-or-full-LSB game."""
+"""The Stego Suite Challenge on your own computer: cover or full LSB fill.
+
+For this classroom game only. It follows the page: the same fresh cover (the lab's
+sample-picture generator with a random seed and size, cut to a random 64 x 64
+window), the same full LSB fill, the same limits, the same order of checks and the
+same words. run_game.py keeps this game in its own process; your program talks to
+it only through oracle.image().
+"""
 
 import math
 import secrets
 
 WIDTH = 64
 HEIGHT = 64
-SAMPLE_SEED = 37
+SOURCE_SIZES = 64            # the generator's picture is 64 to 127 pixels wide and high
+COVER_PARAMETER_BYTES = 12   # seed (4 bytes), width, height, window left, window top (2 bytes each)
+PAYLOAD_BYTES = WIDTH * HEIGHT * 3 // 8
 PAYLOAD_RATE = 1
-THRESHOLD = 0.5
+THRESHOLD = 0.5              # DETECT_THRESHOLD in src/lib/chi.ts
+
+NO_ARGUMENT = "image takes no argument."
+ONE_CALL = "image may be called once."
+CLOSED = "This game is already closed."
+GUESS = "Return exactly integer 0 or 1."
 
 
 class GameError(Exception):
-    """A fail-closed game contract violation."""
+    """A broken rule. It ends the game; it is never counted as a loss."""
+
+
+class Outcome:
+    """The result of one finished game, with the page's title and detail."""
+
+    __slots__ = ("won", "bit", "guess", "title", "detail")
+
+    def __init__(self, bit, guess):
+        self.bit = bit
+        self.guess = guess
+        self.won = guess == bit
+        self.title = "Correct answer" if self.won else "Wrong answer"
+        picture = "a cover (0)" if bit == 0 else "a full LSB fill (1)"
+        self.detail = f"You returned {guess}. This game's picture was {picture}."
+
+
+def _round(value):
+    """Math.round in JavaScript: halves go up."""
+    return math.floor(value + 0.5)
 
 
 def _clamp(value):
-    return max(0, min(255, math.floor(value + 0.5)))
+    return max(0, min(255, _round(value)))
 
 
 def _noise(x, y, seed):
@@ -23,8 +56,8 @@ def _noise(x, y, seed):
     return value - math.floor(value)
 
 
-def sample_cover(width=WIDTH, height=HEIGHT, seed=SAMPLE_SEED):
-    """Reproduce the browser lab's deterministic RGB sample generator."""
+def sample_picture(width, height, seed):
+    """The lab's sample-picture generator (createSampleImageData in src/lib/image.ts) as RGB bytes."""
     data = bytearray(width * height * 3)
     for y in range(height):
         for x in range(width):
@@ -47,61 +80,91 @@ def sample_cover(width=WIDTH, height=HEIGHT, seed=SAMPLE_SEED):
     return bytes(data)
 
 
+def cover_parameters(random):
+    """Read (seed, width, height, x, y) from 12 random bytes, big-endian, as the page does."""
+    if not isinstance(random, bytes) or len(random) != COVER_PARAMETER_BYTES:
+        raise GameError("Random source returned an invalid cover sample.")
+
+    def word(at):
+        return random[at] << 8 | random[at + 1]
+
+    seed = int.from_bytes(random[0:4], "big")
+    source_width = WIDTH + word(4) % SOURCE_SIZES
+    source_height = HEIGHT + word(6) % SOURCE_SIZES
+    x = word(8) % (source_width - WIDTH + 1)
+    y = word(10) % (source_height - HEIGHT + 1)
+    return seed, source_width, source_height, x, y
+
+
+def sample_cover(random):
+    """The cover for these 12 random bytes: the 64 x 64 window of the lab's sample picture."""
+    seed, source_width, source_height, x, y = cover_parameters(random)
+    source = sample_picture(source_width, source_height, seed)
+    row = WIDTH * 3
+    return b"".join(
+        source[((y + line) * source_width + x) * 3:((y + line) * source_width + x) * 3 + row]
+        for line in range(HEIGHT)
+    )
+
+
 def embed_full(cover, payload):
+    """Full LSB replacement: value i keeps its upper 7 bits and gets payload bit i (most significant bit first)."""
     if len(payload) * 8 < len(cover):
-        raise GameError("Payload randomness is too short for the carrier.")
+        raise GameError("Random source returned an invalid payload sample.")
     return bytes((value & 0xFE) | ((payload[index // 8] >> (7 - index % 8)) & 1) for index, value in enumerate(cover))
 
 
 class StegoGame:
-    """One fresh fair cover-or-full-capacity-LSB classification experiment."""
+    """One fresh game. The hidden bit, the cover and the payload stay inside this object."""
 
-    def __init__(self, bit=None, payload=None, cover=None):
-        self.bit = secrets.randbits(1) if bit is None else bit
-        if type(self.bit) is not int or self.bit not in (0, 1):
-            raise GameError("The fixture bit must be 0 or 1.")
-        self.cover = sample_cover() if cover is None else bytes(cover)
-        if len(self.cover) != WIDTH * HEIGHT * 3:
-            raise GameError("The cover must contain exactly the declared RGB dimensions.")
-        required = math.ceil(len(self.cover) / 8)
-        self.payload = secrets.token_bytes(required) if payload is None else bytes(payload)
-        if len(self.payload) != required:
-            raise GameError("Payload randomness has the wrong length.")
-        self.rgb = self.cover if self.bit == 0 else embed_full(self.cover, self.payload)
-        self.calls = 0
-        self.closed = False
-        self.failure = None
+    def __init__(self, entropy=secrets.token_bytes):
+        sample = entropy(1)
+        if not isinstance(sample, bytes) or len(sample) != 1:
+            raise GameError("Random source returned an invalid hidden-bit sample.")
+        self._bit = sample[0] & 1
+        cover = sample_cover(entropy(COVER_PARAMETER_BYTES))
+        if self._bit == 0:
+            self._rgb = cover
+        else:
+            payload = entropy(PAYLOAD_BYTES)
+            if not isinstance(payload, bytes) or len(payload) != PAYLOAD_BYTES:
+                raise GameError("Random source returned an invalid payload sample.")
+            self._rgb = embed_full(cover, payload)
+        self._calls = 0
+        self._closed = False
+        self._failure = None
 
-    def _fail(self, error):
-        if self.failure is None:
-            self.failure = error if isinstance(error, GameError) else GameError(str(error))
-        raise self.failure
+    def _fail(self, message):
+        if self._failure is None:
+            self._failure = GameError(message)
+        raise self._failure
 
-    def _open(self):
-        if self.failure is not None:
-            raise self.failure
-        if self.closed:
-            raise GameError("This game is already closed.")
+    def _check_open(self):
+        if self._failure is not None:
+            raise self._failure
+        if self._closed:
+            raise GameError(CLOSED)
 
-    def image(self):
-        self._open()
-        try:
-            if self.calls >= 1:
-                raise GameError("image may be called once.")
-            self.calls += 1
-            return {
-                "width": WIDTH,
-                "height": HEIGHT,
-                "rgb": bytes(self.rgb),
-                "payload_rate": PAYLOAD_RATE,
-                "threshold": THRESHOLD,
-            }
-        except Exception as error:
-            self._fail(error)
+    def image(self, argument=None):
+        """image() -> dict with width, height, rgb, payload_rate and threshold. One call per game."""
+        self._check_open()
+        if not (argument is None or argument == []):
+            self._fail(NO_ARGUMENT)
+        if self._calls >= 1:
+            self._fail(ONE_CALL)
+        self._calls += 1
+        return {
+            "width": WIDTH,
+            "height": HEIGHT,
+            "rgb": bytes(self._rgb),
+            "payload_rate": PAYLOAD_RATE,
+            "threshold": THRESHOLD,
+        }
 
     def finish(self, answer):
-        self._open()
+        """Score the answer (exactly 0 or 1) and close the game."""
+        self._check_open()
         if type(answer) is not int or answer not in (0, 1):
-            self._fail(GameError("Return exactly integer 0 for cover or 1 for full LSB fill."))
-        self.closed = True
-        return answer == self.bit
+            self._fail(GUESS)
+        self._closed = True
+        return Outcome(self._bit, answer)

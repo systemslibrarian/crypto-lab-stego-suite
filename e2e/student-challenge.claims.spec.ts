@@ -64,6 +64,74 @@ test.describe('Python Challenge', () => {
     expect(baselineWins).toBeLessThan(71);
   });
 
+  test('remembering earlier pictures and shifting the pairs both stay near the fair baseline', async ({ page }) => {
+    await enter(page);
+    // Under the old fixed cover this program won every game after the first cover: the cover came back.
+    const remember = [
+      'import sys',
+      'def adversary(oracle) -> int:',
+      '    rgb = oracle.image()["rgb"]',
+      '    store = sys.modules.setdefault("_rows", type(sys)("_rows"))',
+      '    seen = getattr(store, "seen", set())',
+      '    store.seen = seen',
+      '    row = bytes(rgb[:192])',
+      '    guess = 0 if row in seen else 1',
+      '    seen.add(row)',
+      '    return guess',
+      '',
+    ].join('\n');
+    await page.locator('#student-code').fill(remember);
+    const remembered = await runBatch(page, 40);
+    // Every cover is new, so the program returns 1 in every game: wins = number of fills, Binomial(40, 1/2).
+    expect(remembered).toBeGreaterThanOrEqual(10);
+    expect(remembered).toBeLessThanOrEqual(30);
+    // Control: the worked program with the pairs (1,2), (3,4), ... instead of (0,1), (2,3), ...
+    await loadWorked(page);
+    const worked = await page.locator('#student-code').inputValue();
+    const control = worked.replace('for even in range(0, 256, 2):', 'for even in range(1, 255, 2):');
+    expect(control).not.toBe(worked);
+    await page.locator('#student-code').fill(control);
+    const controlWins = await runBatch(page, 40);
+    expect(controlWins).toBeGreaterThanOrEqual(10);
+    expect(controlWins).toBeLessThanOrEqual(30);
+  });
+
+  test('caught refusals still end the run, True counts as 1, and the panel opens below the sticky header', async ({ page }) => {
+    await enter(page);
+    for (const [source, message] of [
+      ['def adversary(oracle) -> int:\n    oracle.image()\n    try:\n        oracle.image()\n    except Exception:\n        pass\n    return 1\n', 'image may be called once'],
+      ['def adversary(oracle) -> int:\n    try:\n        oracle.image(0)\n    except Exception:\n        pass\n    return 1\n', 'image takes no argument'],
+    ] as const) {
+      await page.locator('#student-code').fill(source);
+      await page.locator('#student-run').click();
+      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+      await expect(page.locator('#student-state')).toContainText(message);
+      await expect(page.locator('#student-completed')).toHaveText('0');
+    }
+    await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    oracle.image(None)\n    return True\n');
+    await runBatch(page, 10);
+    const guessedOne = Number(await page.locator('#student-bit0-guess1').textContent()) + Number(await page.locator('#student-bit1-guess1').textContent());
+    expect(guessedOne).toBe(10);
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('.');
+    await page.locator('.challenge-callout a').click();
+    await expect(page).toHaveURL(/#challenge$/);
+    await expect.poll(async () => {
+      const header = await page.locator('.cl-topbar').boundingBox();
+      const panel = await page.locator('#challenge').boundingBox();
+      return header && panel ? Math.round(panel.y - (header.y + header.height)) : -1;
+    }).toBeGreaterThanOrEqual(0);
+    // The lab draws buttons full width; in the panel they must not squeeze the editor's label.
+    const label = await page.locator('#student-code-label').boundingBox();
+    const reset = await page.locator('#student-reset').boundingBox();
+    expect(label!.width).toBeGreaterThan(200);
+    expect(reset!.width).toBeLessThan(300);
+    const run = await page.locator('#student-run').boundingBox();
+    const step = await page.locator('#student-step').boundingBox();
+    expect(Math.abs(run!.y - step!.y)).toBeLessThan(4);
+  });
+
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicates are ignored', async ({ page }) => {
     await enter(page);
     await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 0\n');

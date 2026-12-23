@@ -4,6 +4,39 @@
   "threshold": 0.5,
   "production_cover_sha256": "c8053bacc3cd711da6165b1c6dfb6d646b5340b319f2c40969edeec3ce2e1900",
   "production_aa_fill_sha256": "7a8bd865ba268136819ab7af8f3ea3944745373e429936441c37d73fb33a533f",
+  "cover_cases": [
+    {
+      "label": "seed 37, 64 by 64 source, window at 0,0: the old fixed cover",
+      "parameters_hex": "000000250000000000000000",
+      "seed": 37,
+      "source_width": 64,
+      "source_height": 64,
+      "x": 0,
+      "y": 0,
+      "sha256": "c8053bacc3cd711da6165b1c6dfb6d646b5340b319f2c40969edeec3ce2e1900"
+    },
+    {
+      "label": "sky and ground, window inside a 116 by 75 source",
+      "parameters_hex": "9e3779b912340a0bbeef00ff",
+      "seed": 2654435769,
+      "source_width": 116,
+      "source_height": 75,
+      "x": 13,
+      "y": 3,
+      "sha256": "001b26a5dc2f9e1f090cd3551933bfae9731bd6cdffd3efff8c4cb403f2ae88e"
+    },
+    {
+      "label": "mostly ground, bottom-right window of a 127 by 127 source",
+      "parameters_hex": "c0ffee01ffff003f7fff803f",
+      "seed": 3237998081,
+      "source_width": 127,
+      "source_height": 127,
+      "x": 63,
+      "y": 63,
+      "sha256": "fe76d7d283f621390539df1719b6fd1d15cd711ff431cb8baaec657d7445b2fc"
+    }
+  ],
+  "cover_cases_computed_with": "An independent Python script written from src/lib/image.ts (not from python/labkit): it reads the 12 parameter bytes big-endian (seed = bytes 0-3; width = 64 + bytes 4-5 mod 64; height = 64 + bytes 6-7 mod 64; x = bytes 8-9 mod (width - 63); y = bytes 10-11 mod (height - 63)), draws the sample picture, cuts the 64 by 64 window and hashes its RGB bytes with hashlib.sha256. Its seed-37 case equals production_cover_sha256.",
   "cases": [
     {
       "label": "one populated pair, fully lopsided",
