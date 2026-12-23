@@ -121,12 +121,8 @@ body {
   min-height: 100vh;
 }
 
-/* This stylesheet had NO `a` rule at all. The page footer in index.html lives
-   outside #app and styles none of its links, so all five "Related demos" links
-   fell through to the user agent's #0000EE — deep blue on a near-black page,
-   faded further by the footer's own `opacity: 0.7`, measuring 1.47:1. Matching
-   `.links a`, which already uses `--text` and relies on the underline for
-   affordance. */
+/* Links take the text colour and rely on the underline for affordance, as `.links a` does;
+   without this rule they fall through to the user agent's blue, unreadable on this page. */
 a {
   color: var(--text);
 }
@@ -136,17 +132,22 @@ a {
   outline-offset: 2px;
 }
 
-.shell {
+/* One column holds <main> (hero, strip, exhibits), Further reading, Related demos and the footer,
+   so their left and right edges are the same. */
+.page-column {
   width: min(1180px, 95vw);
-  margin: 1.5rem auto 2rem;
+  margin: 1.5rem auto 0;
+}
+
+.shell {
   display: grid;
   /* minmax(0, 1fr), not the default `auto`. An `auto` track takes its minimum
      from the widest item's min-content, and this page holds a 640px chi-squared
      plot, 480px toy histogram and two tables — so the single column sized
      itself to the widest of those and pushed the whole document sideways at
      380px, while each figure's own wrapper never had to scroll. Note
-     `width: min(1180px, 95vw)` above does NOT prevent this: it constrains the
-     grid container, not the track inside it. */
+     `width: min(1180px, 95vw)` on the column does NOT prevent this: it
+     constrains the grid container, not the track inside it. */
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
@@ -299,7 +300,68 @@ button,
   gap: 1rem;
 }
 
+/* ---- The exhibit strip (a jump menu to exhibits 01 to 06 and the Challenge) ----
+   --strip-line is the cell boundary, the lab's control-border colour: 5.19:1 against the page,
+   3.27:1 or more against its corner glows, 4.41:1 against a cell and 3.86:1 against a hovered
+   cell. Each cell draws its own top and left line; the list draws the right and bottom edge, so
+   every cell keeps a 3:1 edge. */
+.exhibit-strip { --strip-line: var(--control-border); margin: 0 0 0.5rem; }
+.exhibit-strip > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-dim); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
+/* Seven cells in one row need the full column; below it, a row of four and a row of three. */
+@media (max-width: 1000px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .exhibit-strip > ol > li:last-child { grid-column: span 2; }
+}
+@media (max-width: 760px) {
+  .exhibit-strip > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* A strip link lands its exhibit just under the sticky top bar. */
 .exhibit {
+  scroll-margin-top: 5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -332,20 +394,6 @@ button,
 
 .challenge-callout a { color: var(--text); }
 .challenge-host { padding: 0; overflow: hidden; }
-.lecture-reading {
-  width: min(1180px, 95vw);
-  margin: 0 auto 2rem;
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 10px 24px var(--shadow);
-}
-.lecture-reading h2 { margin-top: 0; }
-.lecture-reading a {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
 .student-workspace select { appearance: auto; background-image: none; }
 .student-workspace .action-btn.primary { color: #1b1004; }
 /* The lab draws every button full width. In the Challenge panel the shared layout puts
@@ -509,7 +557,7 @@ small {
 }
 
 @media (max-width: 760px) {
-  .shell {
+  .page-column {
     width: 100%;
     padding: 0 0.7rem;
     margin-top: 0.8rem;
@@ -1071,4 +1119,35 @@ output,
 .first-look button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* ---- The end of the page: Further reading, Related demos, the scripture footer ---- */
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--accent); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
 }

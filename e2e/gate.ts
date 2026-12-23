@@ -531,8 +531,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / cover re-seeded`);
 
   // ── Challenge and Further reading ─────────────────────────────────────
-  await expect(page.locator('#lecture-reading')).toBeVisible();
-  await expect(page.locator('main #lecture-reading')).toHaveCount(0);
+  await expect(page.locator('#further-reading')).toBeVisible();
+  await expect(page.locator('main #further-reading')).toHaveCount(0);
   const worked = page.locator('#student-worked');
   if ((await worked.getAttribute('open')) === null) await worked.locator('summary').click();
   await page.locator('#student-load-worked').click();

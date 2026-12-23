@@ -1,0 +1,79 @@
+{
+  "checkedUtc": "2026-12-12",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 metadata check already recorded in this repository (Crossref, with DataCite for the arXiv DOI). No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.1007/10719724_5",
+      "title": "Attacks on Steganographic Systems",
+      "authors": [
+        "Andreas Westfeld",
+        "Andreas Pfitzmann"
+      ],
+      "year": 2000,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "61-76",
+      "catalogId": "CL18608",
+      "citation": "Andreas Westfeld and Andreas Pfitzmann, “Attacks on Steganographic Systems,” Lecture Notes in Computer Science, 2000, pp. 61–76.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/3-540-45496-9_21",
+      "title": "F5—A Steganographic Algorithm",
+      "authors": [
+        "Andreas Westfeld"
+      ],
+      "year": 2001,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "289-302",
+      "catalogId": "CL18616",
+      "citation": "Andreas Westfeld, “F5—A Steganographic Algorithm,” Lecture Notes in Computer Science, 2001, pp. 289–302.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/978-1-4684-4730-9_5",
+      "title": "The Prisoners’ Problem and the Subliminal Channel",
+      "authors": [
+        "Gustavus J. Simmons"
+      ],
+      "year": 1984,
+      "venue": "Advances in Cryptology",
+      "pages": "51-67",
+      "catalogId": "CL29764",
+      "citation": "Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” Advances in Cryptology, 1984, pp. 51–67.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1109/TIFS.2012.2190402",
+      "title": "Rich Models for Steganalysis of Digital Images",
+      "authors": [
+        "Jessica Fridrich",
+        "Jan Kodovsky"
+      ],
+      "year": 2012,
+      "venue": "IEEE Transactions on Information Forensics and Security",
+      "volume": "7",
+      "issue": "3",
+      "pages": "868-882",
+      "catalogId": "CL27600",
+      "citation": "Jessica Fridrich and Jan Kodovsky, “Rich Models for Steganalysis of Digital Images,” IEEE Transactions on Information Forensics and Security, vol. 7, no. 3, 2012, pp. 868–882.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.48550/arXiv.1410.6656",
+      "title": "StegExpose - A Tool for Detecting LSB Steganography",
+      "authors": [
+        "Benedikt Boehm"
+      ],
+      "year": 2014,
+      "venue": "arXiv",
+      "catalogId": "ARX-1410.6656v1",
+      "citation": "Benedikt Boehm, “StegExpose - A Tool for Detecting LSB Steganography,” arXiv, 2014.",
+      "metadataSource": "DataCite, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    }
+  ]
+}

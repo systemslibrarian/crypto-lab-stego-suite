@@ -137,17 +137,45 @@
   })();
 </script>
     <a href="#main-content" class="skip-link">Skip to main content</a>
+    <!-- The content column: the exhibits and the end of the page share its edges. -->
+    <div class="page-column">
     <div id="app"></div>
-    <script type="module" src="./src/main.ts"></script>
-    <footer role="contentinfo" style="text-align:center; padding: 1.5rem; font-size: 0.85rem; opacity: 0.7; margin-top: 2rem;">
-      <div style="margin-bottom: 0.5rem;">Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-j-uniward/">j-uniward</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-shadow-vault/">shadow-vault</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">aes-modes</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-oram-vault/">oram-vault</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-iron-letter/">iron-letter</a>
-      </div>
-      Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31
+
+    <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Exhibit 2 — LSB Substitution, Exhibit 3 — Chi-Squared Steganalysis, Challenge.</strong> Andreas Westfeld and Andreas Pfitzmann, “Attacks on Steganographic Systems,” Lecture Notes in Computer Science, 2000, pp. 61–76. <a href="https://doi.org/10.1007/10719724_5" target="_blank" rel="noopener noreferrer">doi:10.1007/10719724_5</a>. Exhibit 2 — LSB Substitution: Sections four point one and four point two explain how replacement changes adjacent value-pair counts and motivates the LSB walkthrough. Exhibit 3 — Chi-Squared Steganalysis: Section four point two gives the pair-count chi-square attack that this exhibit implements as a deliberately narrow classroom detector. Challenge: The pair-count attack gives the statistic that the worked program uses to tell a cover from a full LSB fill.</li>
+      <li><strong>Exhibit 4 — DCT-Domain Embedding.</strong> Andreas Westfeld, “F5—A Steganographic Algorithm,” Lecture Notes in Computer Science, 2001, pp. 289–302. <a href="https://doi.org/10.1007/3-540-45496-9_21" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-45496-9_21</a>. Exhibit 4 — DCT-Domain Embedding: The F5 construction introduces coefficient-domain embedding, matrix encoding and shrinkage handling behind this inspired teaching model.</li>
+      <li><strong>Exhibit 1 — Steganography vs Cryptography, Exhibit 6 — Steganography in the Real World.</strong> Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” Advances in Cryptology, 1984, pp. 51–67. <a href="https://doi.org/10.1007/978-1-4684-4730-9_5" target="_blank" rel="noopener noreferrer">doi:10.1007/978-1-4684-4730-9_5</a>. Exhibit 1 — Steganography vs Cryptography: The prisoners-and-warden model separates covert communication from ordinary secrecy and supplies the threat vocabulary used here. Exhibit 6 — Steganography in the Real World: The active warden and authentication discussion frames the real-world distinction between hiding, detecting and disrupting a channel.</li>
+      <li><strong>Exhibit 5 — Adaptive Embedding.</strong> Jessica Fridrich and Jan Kodovsky, “Rich Models for Steganalysis of Digital Images,” IEEE Transactions on Information Forensics and Security, vol. 7, no. 3, 2012, pp. 868–882. <a href="https://doi.org/10.1109/TIFS.2012.2190402" target="_blank" rel="noopener noreferrer">doi:10.1109/TIFS.2012.2190402</a>. Exhibit 5 — Adaptive Embedding: The residual filters, quantization and ensemble model show how modern steganalysis uses many local residual features rather than one global statistic.</li>
+      <li><strong>Exhibit 3 — Chi-Squared Steganalysis, Exhibit 5 — Adaptive Embedding, Challenge.</strong> Benedikt Boehm, “StegExpose - A Tool for Detecting LSB Steganography,” arXiv, 2014. <a href="https://doi.org/10.48550/arXiv.1410.6656" target="_blank" rel="noopener noreferrer">doi:10.48550/arXiv.1410.6656</a>. Exhibit 3 — Chi-Squared Steganalysis: The detector construction, threshold sweep and ROC evaluation show why a score must be interpreted against a stated operating point. Exhibit 5 — Adaptive Embedding: The combined-detector evaluation supplies a practical contrast to the single pair-count score shown on this page. Challenge: It measures LSB detectors at many thresholds on many images, which is why the Challenge measures a success rate instead of trusting one score.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-j-uniward/">J-UNIWARD</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shadow-vault/">Shadow Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-oram-vault/">ORAM Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-iron-letter/">Iron Letter</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+    <footer class="scripture-footer">
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

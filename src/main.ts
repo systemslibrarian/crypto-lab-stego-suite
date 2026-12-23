@@ -40,7 +40,7 @@ import {
 import { chiSquaredSteganalysis, DETECT_THRESHOLD, meanGradientAt, smoothFractionAt, sobelGradient } from "./lib/chi";
 import { mountFirstLook } from "./first-look";
 import { compareTransforms, cropLeft, perturb, scaleBilinear, type SurvivalRow, type Transform } from "./lib/survival";
-import { readingSectionMarkup } from "./reading";
+import { trackExhibitStrip } from "./exhibit-strip";
 import { mountStegoChallenge } from "./student-challenge";
 
 type LsbPacket = {
@@ -82,6 +82,18 @@ app.innerHTML = `
     <aside class="challenge-callout">
       <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
     </aside>
+
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        <li><a class="exhibit-strip-item" href="#exhibit-1"><span class="exhibit-strip-num" aria-hidden="true">01</span> Steganography vs Cryptography</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-2"><span class="exhibit-strip-num" aria-hidden="true">02</span> LSB Substitution</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-3"><span class="exhibit-strip-num" aria-hidden="true">03</span> Chi-Squared Steganalysis</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> DCT-Domain Embedding</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Adaptive Embedding</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-6"><span class="exhibit-strip-num" aria-hidden="true">06</span> Steganography in the Real World</a></li>
+        <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</a></li>
+      </ol>
+    </nav>
 
     <section class="first-look" id="first-look" aria-labelledby="first-look-heading">
       <h2 id="first-look-heading">Start here: hide a message in a picture</h2>
@@ -481,7 +493,7 @@ app.innerHTML = `
           <p>Steganography is dual-use: privacy-preserving for journalists/activists and potentially abused by adversaries.</p>
         </div>
       </div>
-      <nav class="links" aria-label="Related demos">
+      <nav class="links" aria-label="Real-world follow-up links">
         <a href="https://systemslibrarian.github.io/snow2/" target="_blank" rel="noreferrer">Snow 2 demo <span aria-hidden="true">↗</span></a>
         <a href="https://systemslibrarian.github.io/crypto-lab-shadow-vault/" target="_blank" rel="noreferrer">Shadow Vault demo <span aria-hidden="true">↗</span></a>
         <a href="https://systemslibrarian.github.io/crypto-compare/" target="_blank" rel="noreferrer">Crypto Compare reference <span aria-hidden="true">↗</span></a>
@@ -490,14 +502,11 @@ app.innerHTML = `
 
     <section class="challenge-host" id="challenge-host" aria-label="Challenge panel"></section>
   </main>
-
-  <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section>
 `;
 
 const challengeHost = document.getElementById("challenge-host");
 if (challengeHost) mountStegoChallenge(challengeHost);
-const readingSection = document.getElementById("lecture-reading");
-if (readingSection) readingSection.innerHTML = readingSectionMarkup();
+trackExhibitStrip();
 
 const challengeHashes = new Set(["#challenge", "#student-adversary", "#attack-challenge"]);
 function activateChallengeHash(): void {

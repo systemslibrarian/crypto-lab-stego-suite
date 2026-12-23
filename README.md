@@ -50,16 +50,6 @@ Interactive teaching aids build the intuition before the machinery:
 - **Malware covert channels** — real-world malware has hidden command-and-control data and payloads inside images and other media.
 - **Network covert channels** — timing- and header-based steganography smuggles data through traffic that looks ordinary.
 
-## Primary Sources
-
-- **Exhibits 2–3 and Challenge.** Andreas Westfeld and Andreas Pfitzmann, “Attacks on Steganographic Systems,” *Lecture Notes in Computer Science*, 2000, pp. 61–76. [doi:10.1007/10719724_5](https://doi.org/10.1007/10719724_5)
-- **Exhibit 4.** Andreas Westfeld, “F5—A Steganographic Algorithm,” *Lecture Notes in Computer Science*, 2001, pp. 289–302. [doi:10.1007/3-540-45496-9_21](https://doi.org/10.1007/3-540-45496-9_21)
-- **Exhibits 1 and 6.** Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” *Advances in Cryptology*, 1984, pp. 51–67. [doi:10.1007/978-1-4684-4730-9_5](https://doi.org/10.1007/978-1-4684-4730-9_5)
-- **Exhibit 5.** Jessica Fridrich and Jan Kodovsky, “Rich Models for Steganalysis of Digital Images,” *IEEE Transactions on Information Forensics and Security*, vol. 7, no. 3, 2012, pp. 868–882. [doi:10.1109/TIFS.2012.2190402](https://doi.org/10.1109/TIFS.2012.2190402)
-- **Exhibits 3 and 5 and Challenge.** Benedikt Boehm, “StegExpose - A Tool for Detecting LSB Steganography,” *arXiv*, 2014. [doi:10.48550/arXiv.1410.6656](https://doi.org/10.48550/arXiv.1410.6656)
-
-These five sources were read in the Crypto Papers library and their metadata was verified on 12 December 2026. The arXiv DOI is registered with DataCite; its expected Crossref 404 was not treated as a missing identifier. The source cap leaves the page’s exact “WOW-inspired” and “SRNet-class” lineage claims unresolved, so the Accuracy pass remains blocked rather than substituting a sixth paper.
-
 ## How to Run Locally
 
 ```bash
@@ -79,14 +69,6 @@ Each game flips a fair coin. On 0 the program gets a cover: a new picture from t
 - **It returns** exactly `0` (cover) or `1` (full LSB fill). It wins a game when it returns the hidden bit. An argument, a second call, an answer that is not `0` or `1`, an error or the 4-second time limit stops the run without a result. A wrong guess only loses that game.
 - **Predicted results.** The worked program uses the pair-count test of Exhibit 3 and is right in nearly every game, because a full fill makes the counts in every pair (2k, 2k + 1) almost equal and these computer-made covers have very unequal pairs. The same program with the pairs shifted by one value, and a constant answer, both stay near 50%. Other signs of LSB replacement, such as noise in smooth areas (Exhibit 5), can also do better than 50%.
 - **The Python kit** (`python/`, also offered as a download on the page) plays the same game on your own computer: `python3 run_game.py solutions/pair_detector.py`. It runs the program in a separate Python process that gets only `image()`.
-
-## Related Demos
-
-- [crypto-lab-j-uniward](https://systemslibrarian.github.io/crypto-lab-j-uniward/) — J-UNIWARD adaptive DCT-domain embedding, the modern successor to the techniques shown here.
-- [crypto-lab-shadow-vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/) — deniable encryption, the cryptographic cousin of hiding a message's existence.
-- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES authenticated encryption for the "encrypt first, then hide" model.
-- [crypto-lab-oram-vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/) — Path ORAM, hiding access patterns rather than message content.
-- [crypto-lab-iron-letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — authenticated public-key encryption to seal a payload before embedding it.
 
 ## Steganalysis, stated correctly
 
@@ -116,7 +98,7 @@ The pure logic is in `src/lib/survival.ts`, covered by unit tests. `e2e/survival
 
 The steganographic, cryptographic, DCT, and steganalysis core lives in dependency-free, fully unit-tested modules under [`src/lib`](src/lib); `src/main.ts` is the DOM/canvas layer. The suite now contains **75 Vitest tests, 18 native Python-kit tests, and 56 production Playwright browser/accessibility tests**. It also runs **24 Tier A Challenge source mutations** and preserves all **13 existing rendered-verdict mutations**. The Challenge mutations build every mutant, require the `index-<hash>.js` production bundle to change, fail the named owning test, and verify exact source and bundle restoration.
 
-The initial HTML, entry CSS, and entry JavaScript total 60,886 gzip bytes (measured with gzip -9), an increase of 30,549 gzip bytes over the 30,337-byte pre-Challenge build. The lazy runner chunk is 9,352 gzip bytes. Pyodide’s self-hosted assets total 13,411,533 raw bytes and are absent from the request graph until the first Run.
+The initial HTML, entry CSS, and entry JavaScript total 62,855 gzip bytes (measured with gzip -9), an increase of 32,518 gzip bytes over the 30,337-byte pre-Challenge build. The lazy runner chunk is 9,353 gzip bytes. Pyodide’s self-hosted assets total 13,411,533 raw bytes and are absent from the request graph until the first Run.
 
 Additional npm scripts:
 
@@ -126,6 +108,34 @@ npm run check      # typecheck + test + production build (what CI runs)
 npm run test:a11y  # production browser, claims, and accessibility suite
 npm run test:mutations # existing rendered-verdict mutation suite
 ```
+
+## Primary Sources
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Exhibit 2 — LSB Substitution, Exhibit 3 — Chi-Squared Steganalysis, Challenge.** Andreas Westfeld and Andreas Pfitzmann, “Attacks on Steganographic Systems,” Lecture Notes in Computer Science, 2000, pp. 61–76. [doi:10.1007/10719724_5](https://doi.org/10.1007/10719724_5). Exhibit 2 — LSB Substitution: Sections four point one and four point two explain how replacement changes adjacent value-pair counts and motivates the LSB walkthrough. Exhibit 3 — Chi-Squared Steganalysis: Section four point two gives the pair-count chi-square attack that this exhibit implements as a deliberately narrow classroom detector. Challenge: The pair-count attack gives the statistic that the worked program uses to tell a cover from a full LSB fill.
+- **Exhibit 4 — DCT-Domain Embedding.** Andreas Westfeld, “F5—A Steganographic Algorithm,” Lecture Notes in Computer Science, 2001, pp. 289–302. [doi:10.1007/3-540-45496-9_21](https://doi.org/10.1007/3-540-45496-9_21). Exhibit 4 — DCT-Domain Embedding: The F5 construction introduces coefficient-domain embedding, matrix encoding and shrinkage handling behind this inspired teaching model.
+- **Exhibit 1 — Steganography vs Cryptography, Exhibit 6 — Steganography in the Real World.** Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” Advances in Cryptology, 1984, pp. 51–67. [doi:10.1007/978-1-4684-4730-9_5](https://doi.org/10.1007/978-1-4684-4730-9_5). Exhibit 1 — Steganography vs Cryptography: The prisoners-and-warden model separates covert communication from ordinary secrecy and supplies the threat vocabulary used here. Exhibit 6 — Steganography in the Real World: The active warden and authentication discussion frames the real-world distinction between hiding, detecting and disrupting a channel.
+- **Exhibit 5 — Adaptive Embedding.** Jessica Fridrich and Jan Kodovsky, “Rich Models for Steganalysis of Digital Images,” IEEE Transactions on Information Forensics and Security, vol. 7, no. 3, 2012, pp. 868–882. [doi:10.1109/TIFS.2012.2190402](https://doi.org/10.1109/TIFS.2012.2190402). Exhibit 5 — Adaptive Embedding: The residual filters, quantization and ensemble model show how modern steganalysis uses many local residual features rather than one global statistic.
+- **Exhibit 3 — Chi-Squared Steganalysis, Exhibit 5 — Adaptive Embedding, Challenge.** Benedikt Boehm, “StegExpose - A Tool for Detecting LSB Steganography,” arXiv, 2014. [doi:10.48550/arXiv.1410.6656](https://doi.org/10.48550/arXiv.1410.6656). Exhibit 3 — Chi-Squared Steganalysis: The detector construction, threshold sweep and ROC evaluation show why a score must be interpreted against a stated operating point. Exhibit 5 — Adaptive Embedding: The combined-detector evaluation supplies a practical contrast to the single pair-count score shown on this page. Challenge: It measures LSB detectors at many thresholds on many images, which is why the Challenge measures a success rate instead of trusting one score.
+
+<!-- END GENERATED FURTHER READING -->
+
+These five sources were read in the Crypto Papers library and their metadata was verified on 12 December 2026. The arXiv DOI is registered with DataCite; its expected Crossref 404 was not treated as a missing identifier. The source cap leaves the page’s exact “WOW-inspired” and “SRNet-class” lineage claims unresolved, so the Accuracy pass remains blocked rather than substituting a sixth paper. The list lives in `src/reading.json` and is written here and into the page by `npm run reading:write`; `docs/doi-verification.json` holds one bibliographic record per DOI.
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [J-UNIWARD](https://systemslibrarian.github.io/crypto-lab-j-uniward/)
+- [Shadow Vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/)
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/)
+- [Iron Letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

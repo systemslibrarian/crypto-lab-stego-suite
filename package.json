@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run test:publish-request && tsc --noEmit && vite build",
+    "build": "npm run reading:check && npm run test:publish-request && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit && npm run test:python && npm run test:student-mutations",
@@ -20,7 +20,9 @@
     "test:survival": "playwright test e2e/survival.spec.ts",
     "test:front-a11y": "playwright test e2e/first-look-a11y.spec.ts",
     "test:mutations": "node scripts/mutate.mjs",
-    "test:publish-request": "node --test tests/publish-request.node.mjs"
+    "test:publish-request": "node --test tests/publish-request.node.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
