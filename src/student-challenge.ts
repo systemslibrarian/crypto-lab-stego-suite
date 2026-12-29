@@ -1,4 +1,5 @@
 import { mountStudentWorkspace, type StudentExercise } from "crypto-lab-hidden-bit/experiments";
+import { HINTS } from "./challenge-hints";
 import { withReading } from "./reading";
 import { createStegoChallenge } from "./stego-challenge";
 
@@ -135,6 +136,7 @@ const exercises: StudentExercise<0 | 1>[] = [
       prediction: "A success rate close to 100% and an advantage close to 1. The same program with the pairs shifted by one value, (1, 2), (3, 4), and so on, stays near 50%.",
       explanation: "LSB replacement can change a value only into the other value of its pair (2k, 2k + 1). A full fill with random bits therefore makes the two counts in every pair almost equal, and the lab's score goes close to 1, above the threshold 0.5. The covers here come from a smooth, computer-made picture with very unequal pairs, so their score stays close to 0. That is why this test is right in nearly every game here. It does not mean that the test works this well everywhere: with one short sentence hidden (Start here, step 4) it finds nothing, and Exhibit 3 explains that a plain ramp can score 100% with no message. A program that looks for another sign of LSB replacement, such as the small noise it adds to smooth areas (Exhibit 5), can also be right in more than half of the games.",
     },
+    hints: HINTS["full-lsb"],
     createGame: () => createStegoChallenge(),
   },
 ];

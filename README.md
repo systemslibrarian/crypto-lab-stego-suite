@@ -59,7 +59,7 @@ npm install
 npm run dev
 ```
 
-The Challenge uses shared panel/runner release `2026.12.10.1` from immutable commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8` and self-hosted Pyodide `314.0.8`, loaded only on the first Run. The dependency-free `python/` kit contains the oracle, native runner, starter, worked detector, shared helpers, cross-runtime fixtures, and tests.
+The Challenge uses shared panel/runner release `2026.12.29.1` from immutable commit `095510c3304e124b615f1a908b40274aa55b1581` and self-hosted Pyodide `314.0.8`, loaded only on the first Run. The dependency-free `python/` kit contains the oracle, native runner, starter, worked detector, shared helpers, cross-runtime fixtures, and tests.
 
 ## Challenge: tell a cover from a full LSB fill
 

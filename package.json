@@ -25,7 +25,7 @@
     "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
-    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
+    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#095510c3304e124b615f1a908b40274aa55b1581"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

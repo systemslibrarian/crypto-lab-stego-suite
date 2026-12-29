@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { HINTS } from '../src/challenge-hints';
 
 async function enter(page: Page): Promise<void> {
   await page.goto('.');
@@ -37,7 +38,7 @@ test.describe('Python Challenge', () => {
     await expect(page.locator('.challenge-kind')).toHaveText('Distinguish');
     await expect(page.locator('.challenge-level')).toHaveText('Beginner');
     await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python');
-    await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
+    await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.29.1');
     await expect(page.locator('#challenge')).toHaveAttribute('data-pyodide-version', '314.0.8');
     await expect(page.locator('input[name="student-language"]')).toHaveCount(0);
     await expect(page.locator('#student-code')).toHaveValue(/^def adversary\(oracle\) -> int:/);
@@ -210,4 +211,25 @@ test.describe('Python Challenge', () => {
     expect(requests.some((request) => request.includes('share='))).toBe(false);
     expect(requests.some((request) => request.includes('/pyodide/'))).toBe(false);
   });
+});
+
+test('every exercise has its own three hints, opened one at a time above the solution', async ({ page }) => {
+  await page.goto('./#challenge');
+  const exercise = page.locator('#student-exercise');
+  await expect(exercise).toBeVisible();
+  const items = page.locator('#student-hint-list > li');
+  const next = page.locator('#student-hint-next');
+  const ids = await exercise.locator('option').evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value));
+  expect([...ids].sort()).toEqual(Object.keys(HINTS).sort());
+  for (const [id, hints] of Object.entries(HINTS)) {
+    await exercise.selectOption(id);
+    await expect(items).toHaveCount(0);
+    for (const [index, text] of [hints.look, hints.idea, hints.outline].entries()) {
+      await next.click();
+      await expect(items).toHaveCount(index + 1);
+      await expect(items.last().locator('p')).toHaveText(text);
+    }
+    await expect(next).toBeHidden();
+  }
+  expect(await page.locator('#student-hints').evaluate((hints) => hints.nextElementSibling?.id)).toBe('student-worked');
 });
