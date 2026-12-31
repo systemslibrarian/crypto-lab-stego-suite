@@ -244,7 +244,7 @@ export function mountFirstLook(): void {
       full.flagged ? "FLAGGED" : "CLEAN",
       full.flagged ? "finding" : "neutral",
       full.flagged
-        ? `Now the detector flags the picture. Same picture, same method, same detector \u2014 the only change is how much is hidden: about ${Math.round(capacity / 8 / 1024)} KiB instead of one sentence. Look at it, too: at this much the change has stopped being invisible, which is the other half of why nobody hides this much in one picture.`
+        ? `Now the detector flags the picture. Same picture, same method, same detector \u2014 the only change is how much is hidden: about ${Math.round(capacity / 8 / 1024)} KiB instead of one sentence. Each colour channel still changed by at most 1, so the picture can look the same as before; what the detector sees is the statistical pattern, and a bigger random payload gives it more evidence.`
         : "Still nothing found, even with the picture full.",
     );
     workingFilled.textContent =
